@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ply Preview</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="side-grip" id="sideGrip" title="Kéo để đổi độ rộng · bấm đúp để về mặc định"></div>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 9v6l5-3z" fill="currentColor"/></svg>
+      <span>Ply Preview</span>
+    </div>
+    <div class="root-box">
+      <div class="root-path" id="rootPath">…</div>
+      <div class="row">
+        <button id="btnRoot" type="button" title="Chọn thư mục tổng chứa các bản">Đổi thư mục</button>
+        <button id="btnRescan" type="button" title="Quét lại thư mục">Quét lại</button>
+        <button id="btnReport" type="button" title="Mở báo cáo các bản (dung lượng, duyệt, ghi chú, kết quả máy chấm) ở tab mới, có nút tải CSV">Báo cáo</button>
+      </div>
+    </div>
+    <div class="lib-head" id="libHead" hidden><button id="libBack" type="button" title="Về danh sách game">‹ Game</button><b id="libName"></b><span class="lib-acts"><button id="libOpenAll" type="button" title="Mở hết thư mục và kênh">Mở hết</button><button id="libCloseAll" type="button" title="Thu hết">Thu hết</button></span></div>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Tìm bản, kênh…" autocomplete="off" aria-label="Tìm bản, kênh">
+      <select id="sort" title="Sắp xếp">
+        <option value="name">Tên</option>
+        <option value="new">Mới nhất</option>
+      </select>
+    </div>
+    <div class="filters lib-filters" id="libFilters" hidden>
+      <select id="fCh" title="Lọc theo kênh: chỉ hiện version có kênh này, bấm version là chơi kênh này"><option value="">Mọi kênh</option></select>
+      <select id="fSize" title="Lọc theo dung lượng"><option value="">Mọi dung lượng</option><option value="over">Có file vượt</option><option value="ok">Không vượt</option></select>
+      <select id="fDays" title="Lọc theo thời gian sửa"><option value="">Mọi lúc</option><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="90">90 ngày</option></select>
+    </div>
+    <div class="filters">
+      <select id="filterReview" title="Lọc theo trạng thái duyệt">
+        <option value="">Tất cả trạng thái</option>
+        <option value="none">Chưa duyệt</option>
+        <option value="ok">Đạt</option>
+        <option value="fix">Cần sửa</option>
+        <option value="reject">Loại</option>
+      </select>
+    </div>
+    <div class="rvchips" id="rvChips" role="group" aria-label="Lọc theo trạng thái duyệt">
+      <button type="button" data-v="" class="on">Tất cả</button>
+      <button type="button" data-v="none">Chưa duyệt</button>
+      <button type="button" data-v="ok">Đạt</button>
+      <button type="button" data-v="fix">Cần sửa</button>
+      <button type="button" data-v="reject">Loại</button>
+    </div>
+    <div class="summary" id="summary"></div>
+    <details class="phone-vars" id="phoneVars" hidden>
+      <summary>Biến của scene <span class="muted" id="pvInfo"></span></summary>
+    </details>
+    <div class="groups" id="groups" role="listbox" aria-label="Danh sách bản"></div>
+  </aside>
+
+  <main class="stage">
+    <div class="side-grip panel-grip" id="panelGrip" title="Kéo để đổi độ rộng · bấm đúp để về mặc định"></div>
+    <div class="toolbar">
+      <span class="seg" role="group" aria-label="Chế độ chạy">
+        <button id="modePhone" type="button" data-key="D" data-mode="phone" title="Khung điện thoại: chuột thành cảm ứng, giả lập máy (D để đổi qua lại)">Điện thoại</button>
+        <button id="modeDesk" type="button" data-key="D" data-mode="desktop" title="Bỏ khung, game chiếm hết vùng chơi, chuột như trình duyệt máy tính (D để đổi qua lại)">Desktop</button>
+      </span>
+      <select id="mode" hidden aria-hidden="true"><option value="phone"></option><option value="desktop"></option></select>
+      <span class="phone-only">
+        <select id="device" title="Máy giả lập" aria-label="Máy giả lập"></select>
+        <button id="btnRotate" type="button" data-key="O" title="Xoay ngang / dọc (O)">Xoay</button>
+        <label class="check" title="Hiện tai thỏ / camera để xem UI có bị che không"><input id="notchToggle" type="checkbox" checked> Tai thỏ</label>
+        <select id="dpr" title="Độ nét màn hình (devicePixelRatio). Cocos 3.8 tự giới hạn canvas ở 2x" aria-label="Độ nét">
+          <option value="auto">DPR máy</option>
+          <option value="1">1x</option>
+          <option value="2">2x</option>
+          <option value="3">3x</option>
+        </select>
+        <select id="zoom" title="Thu phóng khung" aria-label="Thu phóng">
+          <option value="fit">Vừa</option>
+          <option value="1">100%</option>
+          <option value="0.75">75%</option>
+          <option value="0.5">50%</option>
+        </select>
+      </span>
+      <span class="sep"></span>
+      <button id="btnReload" type="button" data-key="R" title="Chơi lại từ đầu (R)">Chơi lại</button>
+      <button id="btnMute" type="button" data-key="M" title="Tắt / bật tiếng (M)">Tắt tiếng</button>
+      <button id="btnHide" type="button" data-key="H" title="Giả lập chuyển sang app khác: game bị ẩn, network báo viewable=false (H)">Ẩn app</button>
+      <button id="btnTab" type="button" data-key="T" title="Mở bản này ở tab mới, không khung và không giả lập (T)">Tab mới</button>
+      <button id="btnQr" type="button" data-key="Q" title="Mã QR để mở trên điện thoại cùng Wi-Fi (Q)">QR</button>
+    </div>
+
+    <div class="now" id="now" hidden>
+      <div class="now-title" id="nowTitle">Chưa chọn bản</div>
+      <div class="channel-tabs" id="channelTabs"></div>
+      <label class="ch-guess" id="chGuessBox" hidden title="Tên file không có kênh: chọn kênh để giả lập SDK">Giả lập kênh <select id="chGuess"></select></label>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <div class="empty" id="empty"></div>
+      <div class="holder" id="holder" hidden>
+        <div class="phone" id="phone">
+          <div class="screen" id="screen">
+            <div class="notch" id="notch"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats" id="stats">
+      <span>Chạm <b id="stTouch">0</b></span>
+      <span>Thời gian <b id="stTime">0.0 s</b></span>
+      <span>CTA <b id="stCta">0</b></span>
+      <span>Lỗi <b id="stErr">0</b></span>
+      <span id="stSize"></span>
+      <button id="btnShot" type="button" data-key="S" class="shot" title="Chụp màn hình game (PNG, đúng độ phân giải canvas) (S)">Chụp</button>
+      <span class="cc-box" id="ccBox" hidden>
+        <button id="btnStats" type="button" data-key="F" title="Hiện / ẩn bảng FPS, draw call của Cocos (F)">FPS</button>
+        <button id="btnPause" type="button" data-key="Space" title="Tạm dừng / chạy tiếp game (cc.game.pause) (Space)">Tạm dừng</button>
+        <button id="btnStep" type="button" data-key="N" title="Chạy từng frame khi đang tạm dừng (cc.game.step) (N, giữ để chạy liên tục)" disabled>Bước</button>
+        <select id="fps" title="Frame rate (cc.game.frameRate)" aria-label="Frame rate"><option value="60">60 fps</option><option value="30">30 fps</option></select>
+      </span>
+    </div>
+  </main>
+
+  <aside class="panel">
+    <div class="ptabs" role="tablist">
+      <button type="button" role="tab" id="tabBtnCheck" data-tab="check">Kiểm tra</button>
+      <button type="button" role="tab" id="tabBtnVars" data-tab="vars">Biến<span class="cnt" id="varsCnt" hidden></span><span class="chg" id="varsChg" hidden title="Có biến khác giá trị trong scene"></span></button>
+    </div>
+
+    <div class="tab-vars" id="tabVars" role="tabpanel" hidden>
+      <div class="vars-bar">
+        <button id="btnVarsReset" type="button" title="Đưa mọi biến về giá trị trong scene">Reset tất cả</button>
+        <button id="btnVarsRun" type="button" title="Chạy lại scene với giá trị đang chỉnh">Chạy lại</button>
+        <span class="muted" id="varsMsg"></span>
+      </div>
+      <div class="vars" id="vars"></div>
+    </div>
+
+    <div id="tabCheck" role="tabpanel">
+    <section>
+      <div class="verdict" id="verdict"></div>
+      <ul class="checks" id="checks"></ul>
+      <label class="exp">Kịch bản: mở store ở chạm thứ
+        <input id="expTouch" type="number" min="1" max="999" placeholder="—">
+      </label>
+    </section>
+
+    <section>
+      <h2>Duyệt bản <span class="rv none" id="rvTag">Chưa duyệt</span></h2>
+      <div class="review" id="review">
+        <div class="rvbtns" role="radiogroup" aria-label="Trạng thái duyệt">
+          <label class="rvb ok"><input type="radio" name="rv" value="ok">Đạt</label>
+          <label class="rvb fix"><input type="radio" name="rv" value="fix">Cần sửa</label>
+          <label class="rvb reject"><input type="radio" name="rv" value="reject">Loại</label>
+        </div>
+        <textarea id="rvNote" rows="2" placeholder="Ghi chú (tự lưu, áp cho mọi kênh của bản này)"></textarea>
+        <div class="row"><button id="btnClearReview" type="button" title="Xoá trạng thái và ghi chú của bản này">Xoá đánh giá</button><span class="muted" id="rvMsg"></span></div>
+      </div>
+      <p class="rv-off muted" id="rvOff" hidden>Preview scene không lưu duyệt.</p>
+    </section>
+
+    <section class="log-sec">
+      <h2>Nhật ký
+        <span class="h-tools">
+          <select id="logFilter" title="Lọc nhật ký" aria-label="Lọc nhật ký">
+            <option value="main">Quan trọng</option>
+            <option value="all">Tất cả</option>
+            <option value="err">Lỗi và cảnh báo</option>
+          </select>
+          <button id="btnCopyLog" type="button" title="Copy nhật ký">Copy</button>
+          <button id="btnLogMax" type="button" data-key="L" title="Cho Nhật ký chiếm cả panel (ẩn Kiểm tra, Duyệt bản, Thông tin); bấm lần nữa để trở lại (L)">Mở rộng</button>
+        </span>
+      </h2>
+      <div class="log" id="log" aria-live="polite"></div>
+    </section>
+
+    <details class="info-box" id="infoBox">
+      <summary><span class="info-title">Thông tin</span><span class="info-brief" id="infoBrief"></span></summary>
+      <dl class="info" id="info"></dl>
+      <div class="sizes" id="sizes" hidden></div>
+    </details>
+    </div>
+  </aside>
+</div>
+
+<div class="modal" id="rootModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rootTitle">
+    <h2 id="rootTitle">Chọn thư mục tổng</h2>
+    <p class="muted">Thư mục chứa các bản đã build. Bấm vào thư mục để mở, bấm <b>Chọn</b> ở cuối dòng để chọn luôn.</p>
+    <div class="row">
+      <input id="rootInput" type="text" placeholder="Dán đường dẫn thư mục, ví dụ ...\build\playable" autocomplete="off">
+      <button id="btnRootGo" type="button">Mở</button>
+      <button id="btnRootNative" type="button" hidden title="Mở hộp thoại chọn thư mục của Windows">Hộp thoại Windows…</button>
+    </div>
+    <div class="quick" id="rootQuick"></div>
+    <div class="crumbs" id="browsePath"></div>
+    <div class="browse" id="browseList"></div>
+    <div class="row end">
+      <span class="muted" id="browseInfo"></span>
+      <button id="btnRootCancel" type="button">Huỷ</button>
+      <button id="btnRootPick" type="button" class="primary">Chọn thư mục này</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="qrModal" hidden>
+  <div class="modal-card qr-card" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <h2 id="qrTitle">Mở trên điện thoại</h2>
+    <p class="muted" id="qrHint">Điện thoại và máy này phải cùng mạng Wi-Fi. Quét bằng camera.</p>
+    <p class="muted">Máy tính khác cùng mạng: bấm Copy link rồi gửi. Không gửi link 127.0.0.1, link đó chỉ mở được trên chính máy này.</p>
+    <div class="row" id="qrIpRow"><span class="muted">Địa chỉ</span><select id="qrIp"></select></div>
+    <div class="qr-grid" id="qrGrid"></div>
+    <div class="row end"><button id="btnQrClose" type="button" class="primary">Đóng</button></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

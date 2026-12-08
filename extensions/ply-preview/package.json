@@ -1,0 +1,66 @@
+{
+  "package_version": 2,
+  "name": "ply-preview",
+  "version": "1.0.0",
+  "description": "Xem thử các bản playable trong khung điện thoại giả lập (kiểu Luna preview), mở trên điện thoại qua QR, chạy trên server preview của Cocos",
+  "main": "./main.js",
+  "editor": ">=3.6.0",
+  "panels": {
+    "default": {
+      "title": "Ply Preview",
+      "type": "dockable",
+      "main": "panel/index.js",
+      "size": {
+        "min-width": 360,
+        "min-height": 420,
+        "width": 440,
+        "height": 680
+      }
+    }
+  },
+  "contributions": {
+    "server": "./server-contribution.js",
+    "toolbar": {
+      "middle": "./toolbar.js"
+    },
+    "menu": [
+      {
+        "path": "Tools",
+        "label": "Ply Preview",
+        "message": "open-panel"
+      }
+    ],
+    "messages": {
+      "open-panel": {
+        "methods": [
+          "openPanel"
+        ]
+      },
+      "open-browser": {
+        "methods": [
+          "openBrowser"
+        ]
+      },
+      "info": {
+        "methods": [
+          "info"
+        ]
+      },
+      "pick-root": {
+        "methods": [
+          "pickRoot"
+        ]
+      },
+      "rescan": {
+        "methods": [
+          "rescan"
+        ]
+      },
+      "state": {
+        "methods": [
+          "state"
+        ]
+      }
+    }
+  }
+}

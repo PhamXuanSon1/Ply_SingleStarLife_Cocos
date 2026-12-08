@@ -1,0 +1,24 @@
+{
+  "__version__": "1.0.6",
+  "general": {
+    "designResolution": {
+      "width": 1080,
+      "height": 2350,
+      "fitWidth": false,
+      "fitHeight": true
+    },
+    "renderPipeline": "fd8ec536-a354-4a17-9c74-4f3883c378c8"
+  },
+  "custom_joint_texture_layouts": [],
+  "physics": {
+    "collisionGroups": [],
+    "collisionMatrix": {
+      "0": 1
+    },
+    "gravity": {
+      "y": -20
+    },
+    "allowSleep": false
+  },
+  "layer": []
+}

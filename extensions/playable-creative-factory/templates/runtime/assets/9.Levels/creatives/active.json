@@ -1,0 +1,6 @@
+{
+  "$schema": "pcf-creative/1",
+  "id": "",
+  "name": "(chưa áp dụng creative nào)",
+  "notes": "File này do Creative Board ghi (nút Áp dụng). Đừng sửa tay: sửa creatives/levels/<id>.json rồi Áp dụng lại."
+}

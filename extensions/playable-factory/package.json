@@ -1,0 +1,42 @@
+{
+    "package_version": 2,
+    "name": "playable-factory",
+    "version": "1.0.0",
+    "description": "Playable Factory: từ video gameplay / APK / project Unity, điều khiển Claude Code dựng lại 1 level của game gốc thành project playable mới (copy từ base), rồi cho AI tự kiểm tra tới khi khớp logic. Không ghi gì vào project base.",
+    "main": "./main.js",
+    "editor": ">=3.8.0",
+    "panels": {
+        "default": {
+            "title": "Playable Factory",
+            "type": "dockable",
+            "main": "panel/index.js",
+            "size": {
+                "min-width": 380,
+                "min-height": 480,
+                "width": 480,
+                "height": 760
+            }
+        }
+    },
+    "contributions": {
+        "menu": [
+            {
+                "path": "Tools",
+                "label": "Playable Factory",
+                "message": "open-panel"
+            }
+        ],
+        "messages": {
+            "open-panel": { "methods": ["openPanel"] },
+            "env": { "methods": ["env"] },
+            "state": { "methods": ["state"] },
+            "inspect-output": { "methods": ["inspectOutput"] },
+            "start": { "methods": ["start"] },
+            "stop": { "methods": ["stop"] },
+            "open-path": { "methods": ["openPath"] },
+            "open-in-cocos": { "methods": ["openInCocos"] },
+            "assess": { "methods": ["assess"] },
+            "send-request": { "methods": ["sendRequest"] }
+        }
+    }
+}

@@ -1,0 +1,58 @@
+{
+    "package_version": 2,
+    "name": "playable-creative-factory",
+    "version": "1.0.0",
+    "description": "Playable Creative Factory: trên project game đã export (Playable Factory), AI tạo hàng loạt creative/level mới bằng JSON (đổi level, vật thể, màu, tham số, kết hợp thể loại qua cờ feature) từ prompt + video / APK / Unity / playable HTML tham khảo. Creative Board có thumbnail, phân trang, duyệt / loại.",
+    "main": "./main.js",
+    "editor": ">=3.8.0",
+    "panels": {
+        "default": {
+            "title": "Creative Factory",
+            "type": "dockable",
+            "main": "panel/index.js",
+            "size": { "min-width": 380, "min-height": 480, "width": 500, "height": 820 }
+        },
+        "board": {
+            "title": "Creative Board",
+            "type": "dockable",
+            "main": "panel/board.js",
+            "size": { "min-width": 520, "min-height": 420, "width": 1180, "height": 800 }
+        }
+    },
+    "contributions": {
+        "menu": [
+            { "path": "Tools", "label": "Playable Creative Factory", "message": "open-panel" },
+            { "path": "Tools", "label": "Creative Board", "message": "open-board" }
+        ],
+        "messages": {
+            "open-panel": { "methods": ["openPanel"] },
+            "open-board": { "methods": ["openBoard"] },
+            "get-project": { "methods": ["getProject"] },
+            "set-project": { "methods": ["setProject"] },
+            "set-prefill": { "methods": ["setPrefill"] },
+            "env": { "methods": ["env"] },
+            "project-info": { "methods": ["projectInfo"] },
+            "state": { "methods": ["state"] },
+            "start": { "methods": ["start"] },
+            "stop": { "methods": ["stop"] },
+            "send-request": { "methods": ["sendRequest"] },
+            "assess": { "methods": ["assess"] },
+            "board-page": { "methods": ["boardPage"] },
+            "board-creative": { "methods": ["boardCreative"] },
+            "board-set": { "methods": ["boardSet"] },
+            "board-apply": { "methods": ["boardApply"] },
+            "board-play": { "methods": ["boardPlay"] },
+            "board-trash": { "methods": ["boardTrash"] },
+            "board-hide": { "methods": ["boardHide"] },
+            "board-delete": { "methods": ["boardDelete"] },
+            "board-render": { "methods": ["boardRender"] },
+            "board-task": { "methods": ["boardTask"] },
+            "board-batch-check": { "methods": ["boardBatchCheck"] },
+            "board-batch-run": { "methods": ["boardBatchRun"] },
+            "board-batch-stop": { "methods": ["boardBatchStop"] },
+            "board-update-runtime": { "methods": ["boardUpdateRuntime"] },
+            "open-build-panel": { "methods": ["openBuildPanel"] },
+            "open-path": { "methods": ["openPath"] }
+        }
+    }
+}

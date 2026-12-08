@@ -1,0 +1,63 @@
+{
+ "_note": "Typetree Shader tổng hợp (viết tay, dạng UnityPy parse_as_dict của Unity 2022+). offsets/compressedBlob do test tự sinh.",
+ "m_Name": "",
+ "m_ParsedForm": {
+  "m_Name": "Test/Toon Lit",
+  "m_PropInfo": {"m_Props": [
+   {"m_Name": "_Color", "m_Description": "Old Color", "m_Attributes": [], "m_Type": 0, "m_Flags": 1,
+    "m_DefValue[0]": 1.0, "m_DefValue[1]": 1.0, "m_DefValue[2]": 1.0, "m_DefValue[3]": 1.0},
+   {"m_Name": "_BaseColor", "m_Description": "Color", "m_Attributes": [], "m_Type": 0, "m_Flags": 256,
+    "m_DefValue[0]": 0.5, "m_DefValue[1]": 0.25, "m_DefValue[2]": 0.125, "m_DefValue[3]": 1.0},
+   {"m_Name": "_BaseMap", "m_Description": "Albedo", "m_Attributes": [], "m_Type": 4, "m_Flags": 128,
+    "m_DefValue[0]": 0.0, "m_DefValue[1]": 0.0, "m_DefValue[2]": 0.0, "m_DefValue[3]": 0.0},
+   {"m_Name": "_SrcBlend", "m_Description": "Src", "m_Attributes": [], "m_Type": 2, "m_Flags": 1,
+    "m_DefValue[0]": 5.0, "m_DefValue[1]": 0.0, "m_DefValue[2]": 0.0, "m_DefValue[3]": 0.0},
+   {"m_Name": "_ZWrite", "m_Description": "Depth Write", "m_Attributes": ["Toggle"], "m_Type": 2, "m_Flags": 0,
+    "m_DefValue[0]": 1.0, "m_DefValue[1]": 0.0, "m_DefValue[2]": 0.0, "m_DefValue[3]": 0.0},
+   {"m_Name": "_Cull", "m_Description": "Cull", "m_Attributes": ["Enum(UnityEngine.Rendering.CullMode)"], "m_Type": 2,
+    "m_Flags": 0, "m_DefValue[0]": 2.0, "m_DefValue[1]": 0.0, "m_DefValue[2]": 0.0, "m_DefValue[3]": 0.0}
+  ]},
+  "m_KeywordNames": ["_MAIN_LIGHT_SHADOWS", "_ADDITIONAL_LIGHTS", "FOG_LINEAR", "_ALWAYS_ON"],
+  "m_SubShaders": [
+   {"m_LOD": 300, "m_Tags": {"tags": [["RenderPipeline", "UniversalPipeline"], ["RenderType", "Opaque"]]},
+    "m_Passes": [
+     {"m_Type": 0, "m_NameIndices": [],
+      "m_State": {"m_Name": "ForwardLit", "m_Tags": {"tags": [["LightMode", "UniversalForward"]]},
+       "rtBlend0": {"srcBlend": {"val": 0.0, "name": "_SrcBlend"}, "destBlend": {"val": 10.0, "name": "<noninit>"},
+                    "srcBlendAlpha": {"val": 0.0, "name": "_SrcBlend"}, "destBlendAlpha": {"val": 10.0, "name": "<noninit>"},
+                    "blendOp": {"val": 0.0, "name": "<noninit>"}, "blendOpAlpha": {"val": 0.0, "name": "<noninit>"},
+                    "colMask": {"val": 15.0, "name": "<noninit>"}},
+       "zWrite": {"val": 0.0, "name": "_ZWrite"}, "zTest": {"val": 4.0, "name": "<noninit>"},
+       "culling": {"val": 0.0, "name": "_Cull"}, "offsetFactor": {"val": 0.0, "name": "<noninit>"},
+       "offsetUnits": {"val": 0.0, "name": "<noninit>"}, "alphaToMask": {"val": 0.0, "name": "<noninit>"}},
+      "progVertex": {"m_SubPrograms": [], "m_PlayerSubPrograms": [
+       [{"m_BlobIndex": 0, "m_KeywordIndices": [3], "m_GpuProgramType": 4},
+        {"m_BlobIndex": 0, "m_KeywordIndices": [3], "m_GpuProgramType": 25},
+        {"m_BlobIndex": 1, "m_KeywordIndices": [0, 3], "m_GpuProgramType": 4},
+        {"m_BlobIndex": 7, "m_KeywordIndices": [0, 3], "m_GpuProgramType": 25},
+        {"m_BlobIndex": 2, "m_KeywordIndices": [0, 1, 3], "m_GpuProgramType": 4},
+        {"m_BlobIndex": 9, "m_KeywordIndices": [0, 1, 3], "m_GpuProgramType": 25}],
+       [{"m_BlobIndex": 0, "m_KeywordIndices": [3], "m_GpuProgramType": 4},
+        {"m_BlobIndex": 1, "m_KeywordIndices": [0, 3], "m_GpuProgramType": 4},
+        {"m_BlobIndex": 2, "m_KeywordIndices": [0, 1, 3], "m_GpuProgramType": 4}],
+       []]}},
+     {"m_Type": 0, "m_NameIndices": [],
+      "m_State": {"m_Name": "ShadowCaster", "m_Tags": {"tags": [["LightMode", "ShadowCaster"]]},
+       "rtBlend0": {"srcBlend": {"val": 1.0, "name": "<noninit>"}, "destBlend": {"val": 0.0, "name": "<noninit>"},
+                    "colMask": {"val": 0.0, "name": "<noninit>"}},
+       "zWrite": {"val": 1.0, "name": "<noninit>"}, "zTest": {"val": 4.0, "name": "<noninit>"},
+       "culling": {"val": 2.0, "name": "<noninit>"}},
+      "progVertex": {"m_SubPrograms": [], "m_PlayerSubPrograms": [
+       [{"m_BlobIndex": 3, "m_KeywordIndices": [], "m_GpuProgramType": 4},
+        {"m_BlobIndex": 11, "m_KeywordIndices": [], "m_GpuProgramType": 25}]]}},
+     {"m_Type": 1, "m_UseName": "Other/Shader/SHADOWCASTER", "m_NameIndices": [], "m_State": {"m_Name": ""},
+      "progVertex": {"m_SubPrograms": [], "m_PlayerSubPrograms": []}},
+     {"m_Type": 0, "m_NameIndices": [],
+      "m_State": {"m_Name": "VulkanOnly", "m_Tags": {"tags": []}},
+      "progVertex": {"m_SubPrograms": [], "m_PlayerSubPrograms": [
+       [{"m_BlobIndex": 12, "m_KeywordIndices": [], "m_GpuProgramType": 25}]]}}
+    ]}
+  ]
+ },
+ "platforms": [9, 18]
+}

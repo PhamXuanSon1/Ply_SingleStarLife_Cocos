@@ -1,0 +1,11 @@
+[
+  {"__type__": "cc.SceneAsset", "_name": "bad", "_objFlags": 0, "__editorExtras__": {}, "_native": "", "scene": {"__id__": 1}},
+  {"__type__": "cc.Scene", "_name": "bad", "_objFlags": 0, "__editorExtras__": {}, "_parent": null, "_children": [{"__id__": 2}, {"__id__": 6}], "_active": true, "_components": [], "_prefab": null, "autoReleaseAssets": false, "_globals": {"__id__": 8}, "_id": "scene-bad"},
+  {"__type__": "cc.Node", "_name": "Root", "_objFlags": 0, "__editorExtras__": {}, "_parent": {"__id__": 1}, "_children": [], "_active": true, "_components": [{"__id__": 3}, {"__id__": 4}], "_prefab": null, "_layer": 1073741824, "_id": "n-root"},
+  {"__type__": "cc.Sprite", "_name": "", "_objFlags": 0, "__editorExtras__": {}, "node": {"__id__": 2}, "_enabled": true, "__prefab": null, "_spriteFrame": {"__uuid__": "a1a1a1a1-0000-4000-8000-000000000001", "__expectedType__": "cc.SpriteFrame"}, "_id": "c-sprite"},
+  {"__type__": "d4d4dTUAABAAIAAAAAAAAAE", "_name": "", "_objFlags": 0, "__editorExtras__": {}, "node": {"__id__": 2}, "_enabled": true, "__prefab": null, "payload": {"__id__": 5}, "icon": {"__uuid__": "a1a1a1a1-0000-4000-8000-000000000001@ffff1", "__expectedType__": "cc.SpriteFrame"}, "clip": {"__uuid__": "eeeeeeee-0000-4000-8000-00000000000e", "__expectedType__": "cc.AudioClip"}, "_id": "c-script"},
+  {"__type__": "Ghost", "value": 2},
+  {"__type__": "cc.Node", "_name": "Broken", "_objFlags": 0, "__editorExtras__": {}, "_parent": {"__id__": 1}, "_children": [{"__id__": 99}], "_active": true, "_components": [{"__id__": 7}], "_prefab": null, "_layer": 1073741824, "_id": "n-broken"},
+  {"__type__": "cc.MeshRender", "_name": "", "_objFlags": 0, "__editorExtras__": {}, "node": {"__id__": 6}, "_enabled": true, "__prefab": null, "_id": "c-mesh"},
+  {"__type__": "cc.SceneGlobals", "ambient": null}
+]

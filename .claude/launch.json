@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ply-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["extensions/ply-preview/cli.js", "--port", "7700"],
+      "port": 7700
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+    "package_version": 2,
+    "name": "unity-port",
+    "version": "1.0.0",
+    "author": "unity2cocos",
+    "editor": ">=3.8.0",
+    "description": "Menu Unity Port: chạy các lệnh kiểm tra của tools/unity-port (validate, cocos-scene, check-scripts, check-ts) ngay trong Creator, in kết quả ra Console và làm mới asset-db.",
+    "main": "./main.js",
+    "contributions": {
+        "menu": [
+            { "path": "Unity Port", "label": "Kiểm tra scene đang mở (validate)", "message": "validate-current" },
+            { "path": "Unity Port", "label": "Kiểm tra mọi scene trong assets (validate)", "message": "validate-all" },
+            { "path": "Unity Port", "label": "Ánh sáng / camera của scene đang mở (cocos-scene)", "message": "cocos-scene-current" },
+            { "path": "Unity Port", "label": "Ánh sáng / camera của mọi scene (cocos-scene)", "message": "cocos-scene-all" },
+            { "path": "Unity Port", "label": "Kiểm tra script TS (check-scripts)", "message": "check-scripts" },
+            { "path": "Unity Port", "label": "Type-check TypeScript (check-ts)", "message": "check-ts" },
+            { "path": "Unity Port", "label": "Làm mới asset-db (sau khi chạy lệnh convert trong terminal)", "message": "refresh" },
+            { "path": "Unity Port", "label": "Kiểm tra môi trường (Python, u2c.py)", "message": "doctor" },
+            { "path": "Unity Port", "label": "Dừng lệnh đang chạy", "message": "stop" }
+        ],
+        "messages": {
+            "validate-current": { "methods": ["validateCurrent"] },
+            "validate-all": { "methods": ["validateAll"] },
+            "cocos-scene-current": { "methods": ["cocosSceneCurrent"] },
+            "cocos-scene-all": { "methods": ["cocosSceneAll"] },
+            "check-scripts": { "methods": ["checkScripts"] },
+            "check-ts": { "methods": ["checkTs"] },
+            "refresh": { "methods": ["refresh"] },
+            "doctor": { "methods": ["doctor"] },
+            "stop": { "methods": ["stop"] },
+            "run": { "methods": ["run"] }
+        }
+    }
+}

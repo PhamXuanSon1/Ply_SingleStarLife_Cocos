@@ -1,0 +1,28 @@
+{
+    "package_version": 2,
+    "name": "level-editor",
+    "version": "1.0.0",
+    "description": "Level Editor: xem và sửa các map level JSON của game (assets/9.Levels). Phần đọc/ghi dữ liệu của từng game nằm trong adapter.js.",
+    "main": "./main.js",
+    "editor": ">=3.8.0",
+    "panels": {
+        "default": {
+            "title": "Level Editor",
+            "type": "dockable",
+            "main": "panel/index.js",
+            "size": { "min-width": 420, "min-height": 420, "width": 820, "height": 720 }
+        }
+    },
+    "contributions": {
+        "menu": [{ "path": "Tools", "label": "Level Editor", "message": "open-panel" }],
+        "messages": {
+            "open-panel": { "methods": ["openPanel"] },
+            "list": { "methods": ["list"] },
+            "load": { "methods": ["load"] },
+            "compose": { "methods": ["compose"] },
+            "parse": { "methods": ["parse"] },
+            "save": { "methods": ["save"] },
+            "create": { "methods": ["create"] }
+        }
+    }
+}

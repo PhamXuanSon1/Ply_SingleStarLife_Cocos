@@ -1,0 +1,11 @@
+# Gói Python cho bộ tool port Unity -> Cocos (tools/unity-port). Python 3.12.
+# Cài bằng setup-venv.ps1 (Windows) hoặc setup-venv.sh (macOS/Linux), hoặc:
+#   python -m pip install -r requirements.txt
+# Bản ghim là bản đã chạy thử với APK Unity 2019 -> 6000.3.
+UnityPy==1.25.4
+lz4==4.4.5
+Pillow==12.3.0
+PyYAML==6.0.3
+
+# Tuỳ chọn: đọc file .psb/.psd (xuất layer PSB). Bỏ dấu # để cài.
+# psd-tools==1.25.0

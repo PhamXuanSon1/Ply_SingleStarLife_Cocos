@@ -1,0 +1,8 @@
+{
+    "title": "Level Editor",
+    "levelsDir": "assets/9.Levels",
+    "filePattern": "^level_\\d+\\.json$",
+    "newFileFormat": "level_{NNN}.json",
+    "adapter": "adapter.js",
+    "indent": 2
+}
