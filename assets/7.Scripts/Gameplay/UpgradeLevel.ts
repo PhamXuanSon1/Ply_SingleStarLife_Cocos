@@ -2,7 +2,7 @@ import { _decorator, Component } from 'cc';
 const { ccclass } = _decorator;
 
 /**
- * Lớp gốc cho mọi thứ nâng level được bằng nút (ảnh property, skin Spine, skill).
+ * Lớp gốc cho mọi thứ nâng level được bằng nút (ảnh property, skin Spine).
  * ButtonManager chỉ cần remaining và levelUp(); lớp con lo phần hiển thị.
  */
 @ccclass('UpgradeLevel')

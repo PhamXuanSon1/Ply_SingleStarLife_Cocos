@@ -95,10 +95,6 @@ export class Economy extends Component {
     private _cashLabelScale = new Vec3(1, 1, 1);
     private _fanLabelScale = new Vec3(1, 1, 1);
 
-    /** Phần thưởng cộng dồn từ SkillLevel: 0.15 = +15% tiền mỗi tờ (giữ chạm) / tiền tự tăng. */
-    tapBonus = 0;
-    idleBonus = 0;
-
     get cash(): number { return this._cash; }
     get fan(): number { return this._fan; }
 
@@ -120,12 +116,12 @@ export class Economy extends Component {
     }
 
     private _onBill = (): void => {
-        this._cash += this.cashPerBill * (1 + this.tapBonus);
+        this._cash += this.cashPerBill;
     };
 
     protected update(dt: number): void {
         const holding = !!this.moneyFx && this.moneyFx.isHolding;
-        this._cash += this.cashPerSec * (1 + this.idleBonus) * dt;
+        this._cash += this.cashPerSec * dt;
         this._fan += (holding ? this.holdFanPerSec : this.fanPerSec) * dt;
 
         const k = this.countSmoothTime > 0 ? 1 - Math.exp(-dt / this.countSmoothTime) : 1;

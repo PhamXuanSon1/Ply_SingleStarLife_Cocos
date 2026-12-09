@@ -5,7 +5,7 @@ import { Economy } from './Economy';
 import { UpgradeLevel } from './UpgradeLevel';
 const { ccclass, property, menu } = _decorator;
 
-/** Một nút nâng cấp: giá và các mục nó nâng level (ảnh PropertyLevel, skin SkinLevel, skill SkillLevel). */
+/** Một nút nâng cấp: giá và các mục nó nâng level (ảnh PropertyLevel, skin SkinLevel). */
 @ccclass('UpgradeButton')
 export class UpgradeButton {
     @property({ type: Button, tooltip: 'Nút bấm' })
@@ -20,7 +20,7 @@ export class UpgradeButton {
     @property({ tooltip: 'Giá mỗi lần bấm' })
     cost = 10000;
 
-    @property({ type: [UpgradeLevel], tooltip: 'Các mục nút này nâng (PropertyLevel / SkinLevel / SkillLevel). Mỗi lần bấm, mọi mục chưa tối đa lên 1 level' })
+    @property({ type: [UpgradeLevel], tooltip: 'Các mục nút này nâng (PropertyLevel / SkinLevel). Mỗi lần bấm, mọi mục chưa tối đa lên 1 level' })
     properties: UpgradeLevel[] = [];
 
     /** Badge = số level còn lại lớn nhất trong các property. */
@@ -32,7 +32,7 @@ export class UpgradeButton {
 }
 
 /**
- * Nút nâng cấp dưới thanh tab, theo game gốc: mỗi nút có nhiều mục (ảnh property, skin Spine, skill), mỗi mục có level riêng.
+ * Nút nâng cấp dưới thanh tab, theo game gốc: mỗi nút có nhiều mục (ảnh property, skin Spine), mỗi mục có level riêng.
  * - Badge = số level còn lại lớn nhất trong các property của nút. Hết (0) thì ẩn badge, bấm không làm gì.
  * - Bấm khi đủ tiền: trừ giá, mọi property chưa tối đa lên 1 level (đổi sang ảnh kế tiếp), badge giảm 1.
  */
