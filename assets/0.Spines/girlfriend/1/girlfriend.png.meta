@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "0813825e-e7a1-4671-bbce-4d5ef624b72d",
+  "uuid": "bafdcd98-eeb0-4972-96f2-37cf3fb9f40c",
   "files": [
     ".json",
     ".png"
@@ -10,14 +10,14 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "0813825e-e7a1-4671-bbce-4d5ef624b72d@6c48a",
+      "uuid": "bafdcd98-eeb0-4972-96f2-37cf3fb9f40c@6c48a",
       "displayName": "girlfriend",
       "id": "6c48a",
       "name": "texture",
       "userData": {
         "wrapModeS": "clamp-to-edge",
         "wrapModeT": "clamp-to-edge",
-        "imageUuidOrDatabaseUri": "0813825e-e7a1-4671-bbce-4d5ef624b72d",
+        "imageUuidOrDatabaseUri": "bafdcd98-eeb0-4972-96f2-37cf3fb9f40c",
         "isUuid": true,
         "visible": false,
         "minfilter": "linear",
@@ -34,7 +34,7 @@
     },
     "f9941": {
       "importer": "sprite-frame",
-      "uuid": "0813825e-e7a1-4671-bbce-4d5ef624b72d@f9941",
+      "uuid": "bafdcd98-eeb0-4972-96f2-37cf3fb9f40c@f9941",
       "displayName": "girlfriend",
       "id": "f9941",
       "name": "spriteFrame",
@@ -113,7 +113,7 @@
           ]
         },
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "0813825e-e7a1-4671-bbce-4d5ef624b72d@6c48a",
+        "imageUuidOrDatabaseUri": "bafdcd98-eeb0-4972-96f2-37cf3fb9f40c@6c48a",
         "atlasUuid": "",
         "trimType": "auto"
       },
@@ -129,6 +129,6 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "0813825e-e7a1-4671-bbce-4d5ef624b72d@6c48a"
+    "redirect": "bafdcd98-eeb0-4972-96f2-37cf3fb9f40c@6c48a"
   }
 }
