@@ -5,9 +5,10 @@ import { UpgradeLevel } from './UpgradeLevel';
 const { ccclass, property, menu } = _decorator;
 
 /**
- * Level của một nhóm skin Spine (mic, clothes, hat, jewelry…): mỗi giá trị skin trong nhóm là một level,
- * theo thứ tự trong file Spine. Danh sách giá trị đọc từ Spine, không ghi cứng.
- * Ví dụ mic có 1, 2, 3 và bắt đầu ở 1 → level 1/3, còn 2 lần nâng.
+ * Level của một nhóm skin Spine (mic, clothes, hat, jewelry…): mỗi skin trong danh sách là một level.
+ * - Values có giá trị: chỉ chơi đúng các skin đó theo thứ tự, skin đầu là skin lúc bắt đầu (ví dụ 0, 1, 3).
+ * - Values trống: chơi mọi skin của nhóm theo thứ tự trong Spine, bắt đầu từ skin đang chọn trên SpineCharacter.
+ * Skin không có trong Spine bị bỏ qua.
  */
 @ccclass('SkinLevel')
 @menu('Gameplay/SkinLevel')
@@ -18,8 +19,8 @@ export class SkinLevel extends UpgradeLevel {
     @property({ tooltip: 'Nhóm skin trong Spine (thư mục): mic, clothes, hat, jewelry…' })
     category = '';
 
-    @property({ tooltip: 'Giá trị skin lúc bắt đầu (ví dụ "0" cho jewelry). Để trống = giữ giá trị đang chọn trên SpineCharacter' })
-    startValue = '';
+    @property({ type: [String], tooltip: 'Các skin được chơi theo thứ tự, skin đầu = lúc bắt đầu (ví dụ 0, 1, 3). Trống = mọi skin trong Spine, bắt đầu từ skin đang chọn trên SpineCharacter' })
+    values: string[] = [];
 
     @property({ type: SpineFlash, tooltip: 'Nháy trắng nhân vật khi đổi skin. Để trống = đổi ngay' })
     flash: SpineFlash | null = null;
@@ -51,8 +52,10 @@ export class SkinLevel extends UpgradeLevel {
     private _init(): void {
         if (this._options) return;
         const c = this.character;
-        this._options = c ? c.getPartOptions(this.category) : [];
-        if (c && this.startValue) c.setPart(this.category, this.startValue);
+        const all = c ? c.getPartOptions(this.category) : [];
+        const picked = this.values.filter(v => all.indexOf(v) >= 0);
+        this._options = picked.length ? picked : all;
+        if (c && picked.length) c.setPart(this.category, picked[0]);
         const cur = c ? c.getPart(this.category) : null;
         this._level = cur !== null ? this._options.indexOf(cur) + 1 : 0;
     }
