@@ -1,5 +1,5 @@
 import { _decorator, Component, EventKeyboard, input, Input, KeyCode, Node, sys } from 'cc';
-import SoundManager from '../Manager/SoundManager';
+import { Ply_SoundManager } from '../Manager/Ply_SoundManager';
 import { ui } from '../Manager/UI';
 const { ccclass, property } = _decorator;
 
@@ -19,10 +19,10 @@ export class BuildVideoHelper extends Component {
   private readonly onKeyDown = (event: EventKeyboard) => {
     switch (event.keyCode) {
       case KeyCode.DIGIT_1:
-        SoundManager.ins?.toggleBgm();
+        Ply_SoundManager.Ins?.toggleBgm();
         break;
       case KeyCode.DIGIT_2:
-        SoundManager.ins?.toggleSfx();
+        Ply_SoundManager.Ins?.toggleSfx();
         break;
       case KeyCode.DIGIT_3:
         this.toggleUi();
@@ -50,9 +50,9 @@ export class BuildVideoHelper extends Component {
 
   protected start(): void {
     if (!this.isBuildVideo) return;
-    // Video build: the music starts muted (key 1 turns it back on). Once every start() ran (SoundManager's pools ready)
+    // Video build: the music starts muted (key 1 turns it back on), once every start() has run
     this.scheduleOnce(() => {
-      const s = SoundManager.ins;
+      const s = Ply_SoundManager.Ins;
       if (!s) return;
       s.bgmOff = true;
       s.unMuteAll();

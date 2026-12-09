@@ -1,6 +1,6 @@
 import { _decorator, Animation, Button, Camera, Component, Enum, Label, misc, Node, UITransform, v3, Vec3, view} from 'cc';
 import { pc, PointerController } from './PointerController';
-import { sm, SoundType } from './SoundManager';
+import { FxType, Ply_SoundManager } from './Ply_SoundManager';
 import { gc } from '../Tool/GameController';
 import { AppLovinAnalytics } from '../Tool/AppLovinAnalytics';
 const { ccclass, property } = _decorator;
@@ -79,7 +79,7 @@ export class UI extends Component {
         const now = Date.now();
         if (now - this.lastStoreTime < 500) return;
         this.lastStoreTime = now;
-        sm.stopAll();
+        Ply_SoundManager.Ins?.stopAll();
         console.log('openStore');
         gc.redirectToStore();
     }
@@ -100,7 +100,7 @@ export class UI extends Component {
         this.fail.active = true;
         gc.gameEnd();
         this.bindingToStore();     
-        sm.playSound(SoundType.Lose);   
+        Ply_SoundManager.Ins?.playFx(FxType.Lose);   
         this.endOffs.forEach(button => {
             button.active = false;
         });
@@ -113,7 +113,7 @@ export class UI extends Component {
         this.win.active = true;
         gc.gameEnd();
         this.bindingToStore();     
-        sm.playSound(SoundType.Win);
+        Ply_SoundManager.Ins?.playFx(FxType.Win);
         this.endOffs.forEach(button => {
             button.active = false;
         });

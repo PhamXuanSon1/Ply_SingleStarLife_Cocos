@@ -1,6 +1,6 @@
 import { _decorator, Camera, Component, EventMouse, EventTouch, geometry, Input, input, Layers, Node, PhysicsSystem, Vec2, Vec3 } from 'cc';
 import { ui } from './UI';
-import { sm } from './SoundManager';
+import { Ply_SoundManager } from './Ply_SoundManager';
 const { ccclass, property } = _decorator;
 
 export var pc: PointerController = null!;
@@ -59,7 +59,7 @@ export class PointerController extends Component {
         if(this.first) {
             this.first = false;
             console.log("First");
-            sm.playBgMusic();
+            Ply_SoundManager.Ins?.playMusic();
             ui.firstMove();
             // if(!room.tool.node.active) room.stopRotate();
         }
