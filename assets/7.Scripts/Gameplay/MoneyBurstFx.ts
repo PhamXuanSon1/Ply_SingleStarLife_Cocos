@@ -76,6 +76,14 @@ export class MoneyBurstFx extends Component {
     private _free: Bill[] = [];
     private _tmp = new Vec3();
 
+    /** Gọi mỗi lần bắn ra 1 tờ tiền (Economy cộng tiền theo tờ). */
+    onBillEmitted: (() => void) | null = null;
+
+    /** Đang giữ chạm (đang phụt tiền). */
+    get isHolding(): boolean {
+        return this._holding;
+    }
+
     protected start(): void {
         pc.bindingStart = (e?: EventTouch) => this.onTouchStart(e);
         pc.bindingMove = (e?: EventTouch) => this.onTouchMove(e);
@@ -156,6 +164,7 @@ export class MoneyBurstFx extends Component {
         b.node.active = true;
         b.node.setSiblingIndex(this.node.children.length - 1);
         this._live.push(b);
+        this.onBillEmitted?.();
     }
 
     private _create(): Bill {
