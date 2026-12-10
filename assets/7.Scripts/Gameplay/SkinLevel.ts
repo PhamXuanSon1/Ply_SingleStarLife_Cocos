@@ -1,4 +1,4 @@
-import { _decorator } from 'cc';
+import { _decorator, CCString } from 'cc';
 import { SpineCharacter } from './SpineCharacter';
 import { SpineFlash } from './SpineFlash';
 import { UpgradeLevel } from './UpgradeLevel';
@@ -19,7 +19,7 @@ export class SkinLevel extends UpgradeLevel {
     @property({ tooltip: 'Nhóm skin trong Spine (thư mục): mic, clothes, hat, jewelry…' })
     category = '';
 
-    @property({ type: [String], tooltip: 'Các skin được chơi theo thứ tự, skin đầu = lúc bắt đầu (ví dụ 0, 1, 3). Trống = mọi skin trong Spine, bắt đầu từ skin đang chọn trên SpineCharacter' })
+    @property({ type: [CCString], tooltip: 'Các skin được chơi theo thứ tự, skin đầu = lúc bắt đầu (ví dụ 0, 1, 3). Trống = mọi skin trong Spine, bắt đầu từ skin đang chọn trên SpineCharacter' })
     values: string[] = [];
 
     @property({ type: SpineFlash, tooltip: 'Nháy trắng nhân vật khi đổi skin. Để trống = đổi ngay' })

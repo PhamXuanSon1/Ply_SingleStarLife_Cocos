@@ -1,4 +1,4 @@
-import { _decorator, Component, sp } from 'cc';
+import { _decorator, CCString, Component, sp } from 'cc';
 import { MoneyBurstFx } from './MoneyBurstFx';
 import { SpineCharacter } from './SpineCharacter';
 const { ccclass, property, menu } = _decorator;
@@ -18,10 +18,10 @@ export class CharacterManager extends Component {
     @property({ type: MoneyBurstFx, tooltip: 'Nguồn trạng thái giữ chạm' })
     moneyFx: MoneyBurstFx | null = null;
 
-    @property({ type: [String], tooltip: 'Các animation đứng im, hết mỗi vòng đổi ngẫu nhiên' })
+    @property({ type: [CCString], tooltip: 'Các animation đứng im, hết mỗi vòng đổi ngẫu nhiên' })
     idleAnims: string[] = ['idle/idle-normal', 'idle/idle-happy', 'idle/idle-sad'];
 
-    @property({ type: [String], tooltip: 'Các animation hát, hết mỗi vòng đổi ngẫu nhiên' })
+    @property({ type: [CCString], tooltip: 'Các animation hát, hết mỗi vòng đổi ngẫu nhiên' })
     singAnims: string[] = ['sing/sing-normal', 'sing/sing-happy', 'sing/sing-hot'];
 
     @property({ tooltip: 'Không chọn lại đúng animation vừa chạy (khi nhóm có từ 2 animation)' })
