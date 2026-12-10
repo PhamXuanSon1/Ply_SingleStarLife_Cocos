@@ -3,7 +3,8 @@
   "splash-setting": {
     "totalTime": 500,
     "logo": {
-      "type": "none"
+      "type": "custom",
+      "image": "project://settings/icon1.png"
     },
     "background": {
       "type": "color",
