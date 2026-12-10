@@ -1,4 +1,4 @@
-import { _decorator, Component, instantiate, Label, Mask, Node, Sprite, UITransform } from 'cc';
+import { _decorator, Component, Graphics, instantiate, Label, Mask, Node, Sprite, UITransform } from 'cc';
 const { ccclass, property, menu } = _decorator;
 
 /**
@@ -74,11 +74,11 @@ export class ButtonGrayFill extends Component {
         gray.setRotationFromEuler(0, 0, 0);
     }
 
-    /** Chỉ giữ thành phần vẽ hình (UITransform, Sprite, Label) trên bản sao. */
+    /** Chỉ giữ thành phần vẽ hình (UITransform, Sprite, Label) và Mask cắt hình (Mask + Graphics) trên bản sao. */
     private _stripToRender(root: Node): void {
         const walk = (n: Node) => {
             for (const c of n.components.slice()) {
-                if (c instanceof UITransform || c instanceof Sprite || c instanceof Label) continue;
+                if (c instanceof UITransform || c instanceof Sprite || c instanceof Label || c instanceof Mask || c instanceof Graphics) continue;
                 c.destroy();
             }
             n.children.forEach(walk);
