@@ -24,6 +24,9 @@ export class MoneyBurstFx extends Component {
     @property({ type: Camera, tooltip: 'Camera vẽ node này (UICam). Dùng để đổi điểm chạm sang toạ độ và quy đổi đơn vị Unity' })
     camera: Camera | null = null;
 
+    @property({ type: UITransform, tooltip: 'Vùng nhận chạm (HUD = phần nền rõ). Chạm ngoài vùng này (vùng mờ hai bên) không phụt tiền. Để trống = cả màn hình' })
+    touchArea: UITransform | null = null;
+
     @property({ type: [SpriteFrame], tooltip: 'Các frame tờ tiền, mỗi tờ chọn ngẫu nhiên 1 frame (texture sheet 2x2 của game gốc)' })
     frames: SpriteFrame[] = [];
 
@@ -70,6 +73,8 @@ export class MoneyBurstFx extends Component {
     shrinkStart = 0.91;
 
     private _holding = false;
+    /** Chạm bắt đầu trong touchArea và chưa thả tay. */
+    private _pressed = false;
     private _emitPos = new Vec3();
     private _acc = 0;
     private _live: Bill[] = [];
@@ -91,17 +96,24 @@ export class MoneyBurstFx extends Component {
     }
 
     onTouchStart(e?: EventTouch): void {
-        if (!e || !this._toLocal(e, this._emitPos)) return;
+        if (!e || !this._inTouchArea(e) || !this._toLocal(e, this._emitPos)) return;
+        this._pressed = true;
         this._holding = true;
         this._acc = 0;
         for (let i = 0; i < this.burstOnTouch; i++) this._emit();
     }
 
+    /** Kéo ra ngoài touchArea thì ngừng phụt, kéo vào lại (chưa thả tay) thì phụt tiếp. */
     onTouchMove(e?: EventTouch): void {
-        if (this._holding && e) this._toLocal(e, this._emitPos);
+        if (!this._pressed || !e) return;
+        const inside = this._inTouchArea(e);
+        if (inside && !this._holding) this._acc = 0;
+        this._holding = inside;
+        if (inside) this._toLocal(e, this._emitPos);
     }
 
     onTouchEnd(): void {
+        this._pressed = false;
         this._holding = false;
     }
 
@@ -191,6 +203,19 @@ export class MoneyBurstFx extends Component {
         const f = this.frames[0];
         const w = f ? f.originalSize.width : 256;
         return this.size * unit / w;
+    }
+
+    /** Điểm chạm nằm trong touchArea (không gán touchArea = luôn đúng). */
+    private _inTouchArea(e: EventTouch): boolean {
+        const area = this.touchArea;
+        const cam = this.camera;
+        if (!area || !cam || !area.node.activeInHierarchy) return true;
+        const loc = e.getLocation();
+        cam.screenToWorld(v3(loc.x, loc.y, 0), this._tmp);
+        const p = area.convertToNodeSpaceAR(this._tmp, this._tmp);
+        const x0 = -area.width * area.anchorX;
+        const y0 = -area.height * area.anchorY;
+        return p.x >= x0 && p.x <= x0 + area.width && p.y >= y0 && p.y <= y0 + area.height;
     }
 
     /** Điểm chạm → toạ độ local của node này. */
