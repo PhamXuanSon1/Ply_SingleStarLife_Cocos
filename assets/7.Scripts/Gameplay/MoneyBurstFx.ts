@@ -89,6 +89,14 @@ export class MoneyBurstFx extends Component {
         return this._holding;
     }
 
+    private _locked = false;
+    /** Khoá chạm màn hình (ví dụ lúc hướng dẫn bấm nút): không phụt tiền, đang giữ thì dừng ngay. Tờ đang bay vẫn bay tiếp. */
+    get inputLocked(): boolean { return this._locked; }
+    set inputLocked(v: boolean) {
+        this._locked = v;
+        if (v) this.onTouchEnd();
+    }
+
     protected start(): void {
         pc.bindingStart = (e?: EventTouch) => this.onTouchStart(e);
         pc.bindingMove = (e?: EventTouch) => this.onTouchMove(e);
@@ -96,7 +104,7 @@ export class MoneyBurstFx extends Component {
     }
 
     onTouchStart(e?: EventTouch): void {
-        if (!e || !this._inTouchArea(e) || !this._toLocal(e, this._emitPos)) return;
+        if (this._locked || !e || !this._inTouchArea(e) || !this._toLocal(e, this._emitPos)) return;
         this._pressed = true;
         this._holding = true;
         this._acc = 0;

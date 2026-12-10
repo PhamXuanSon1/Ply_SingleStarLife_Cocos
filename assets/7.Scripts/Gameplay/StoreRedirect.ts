@@ -23,13 +23,16 @@ export class StoreRedirect extends Component {
     @property({ tooltip: 'Số giây kể từ lần chạm đầu tiên, sau đó chạm đâu cũng ra store. 0 = tắt' })
     timeLimit = 30;
 
+    @property({ type: [Node], tooltip: 'Đồng hồ Time Limit dừng trong lúc một trong các node này bật (ví dụ UpgradeTutorial/Showing)' })
+    pauseWhile: Node[] = [];
+
     private _elapsed = 0;
     private _armed = false;
     private _buttonNodes: Node[] = [];
 
     update(dt: number): void {
         if (this._armed || !pc || pc.first) return;
-        this._elapsed += dt;
+        if (!this.pauseWhile.some(n => n && n.activeInHierarchy)) this._elapsed += dt;
         if ((this.timeLimit > 0 && this._elapsed >= this.timeLimit) || (this.afterLastButton && this._allButtonsDone())) {
             this._arm();
         }

@@ -22,8 +22,7 @@ export function formatNumber(n: number): string {
 
 /**
  * Tiền và Fan trên TopBar: tự tăng theo thời gian, tiền tăng nhanh khi đang giữ chạm (đọc từ MoneyBurstFx).
- * Thu nhập (tiền mỗi giây, mỗi tờ, fan) nhân với multiplier: bắt đầu rất ít rồi tăng tốc dần khi giữ chạm.
- * Chữ chạy mượt về số thật. Gameplay khác cộng một lần bằng addCash() / addFan() (không nhân multiplier).
+ * Chữ chạy mượt về số thật. Gameplay khác cộng một lần bằng addCash() / addFan().
  */
 @ccclass('Economy')
 @menu('Gameplay/Economy')
@@ -57,18 +56,6 @@ export class Economy extends Component {
 
     @property({ tooltip: 'Fan tăng mỗi giây khi đang giữ chạm (thay cho fanPerSec)' })
     holdFanPerSec = 100;
-
-    @property({ min: 0.0001, tooltip: 'Hệ số nhân thu nhập lúc bắt đầu (tiền / fan bắt đầu từ rất ít). 1 = không tăng tốc' })
-    rampStartMul = 0.01;
-
-    @property({ min: 0.0001, tooltip: 'Hệ số nhân thu nhập tối đa sau khi tăng tốc xong' })
-    rampMaxMul = 2;
-
-    @property({ min: 0, tooltip: 'Số giây giữ chạm để hệ số tăng (theo hàm mũ) từ Start Mul lên Max Mul. 0 = dùng Max Mul ngay' })
-    rampTime = 7;
-
-    @property({ min: 0, tooltip: 'Khi không chạm, đồng hồ tăng tốc chạy chậm hơn bao nhiêu lần (0 = chỉ tăng khi giữ chạm, 1 = như khi giữ)' })
-    rampIdleSpeed = 0;
 
     @property({ min: 0, tooltip: 'Độ trễ chữ đuổi theo số thật (giây). 0 = nhảy ngay' })
     countSmoothTime = 0.15;
@@ -108,15 +95,6 @@ export class Economy extends Component {
     private _cashLabelScale = new Vec3(1, 1, 1);
     private _fanLabelScale = new Vec3(1, 1, 1);
 
-    private _rampClock = 0;
-
-    /** Hệ số nhân thu nhập hiện tại: tăng theo hàm mũ từ rampStartMul lên rampMaxMul trong rampTime giây giữ chạm. */
-    get multiplier(): number {
-        if (this.rampTime <= 0) return this.rampMaxMul;
-        const k = Math.min(1, this._rampClock / this.rampTime);
-        return this.rampStartMul * Math.pow(this.rampMaxMul / this.rampStartMul, k);
-    }
-
     get cash(): number { return this._cash; }
     get fan(): number { return this._fan; }
 
@@ -138,15 +116,13 @@ export class Economy extends Component {
     }
 
     private _onBill = (): void => {
-        this._cash += this.cashPerBill * this.multiplier;
+        this._cash += this.cashPerBill;
     };
 
     protected update(dt: number): void {
         const holding = !!this.moneyFx && this.moneyFx.isHolding;
-        this._rampClock += holding ? dt : dt * this.rampIdleSpeed;
-        const mul = this.multiplier;
-        this._cash += this.cashPerSec * mul * dt;
-        this._fan += (holding ? this.holdFanPerSec : this.fanPerSec) * mul * dt;
+        this._cash += this.cashPerSec * dt;
+        this._fan += (holding ? this.holdFanPerSec : this.fanPerSec) * dt;
 
         const k = this.countSmoothTime > 0 ? 1 - Math.exp(-dt / this.countSmoothTime) : 1;
         this._shownCash += (this._cash - this._shownCash) * k;
