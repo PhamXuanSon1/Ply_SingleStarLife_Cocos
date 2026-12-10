@@ -1,4 +1,4 @@
-import { _decorator, Material, Node, Sprite, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator, Material, Node, Sprite, UIOpacity, UIRenderer, UITransform, Vec3 } from 'cc';
 import { UpgradeLevel } from './UpgradeLevel';
 const { ccclass, property, menu } = _decorator;
 
@@ -17,7 +17,7 @@ const T_FADE_COLOR = 0.7667;   // EndFade
 const DURATION = 1.25;
 
 /**
- * Level của một property trong Gameplay (House, Bike, Speaker…): mỗi ảnh con (có Sprite) là một level.
+ * Level của một property trong Gameplay (House, Bike, Speaker, GirlFriend…): mỗi node con có Sprite hoặc Spine là một level.
  * Level 0 = tắt hết (chưa mở), level 1 = ảnh con đầu tiên, level tối đa = số ảnh con.
  * Lên level chạy FX đổi ảnh của game gốc: co dãn, nháy trắng, mờ đi, đổi ảnh, hiện lại (1.25s, neo mép dưới ảnh).
  */
@@ -48,12 +48,16 @@ export class PropertyLevel extends UpgradeLevel {
     private _to: Node | null = null;
     private _changed = false;
     private _base = new Map<Node, Vec3>();
+    private _baseScale = new Map<Node, Vec3>();
 
     get level(): number { return this._level; }
     get maxLevel(): number { return this._images().length; }
 
     onLoad(): void {
-        this._images().forEach(n => this._base.set(n, n.position.clone()));
+        this._images().forEach(n => {
+            this._base.set(n, n.position.clone());
+            this._baseScale.set(n, n.scale.clone());
+        });
         this._level = this._clamp(this.startLevel);
         this._show(this._level);
     }
@@ -101,9 +105,10 @@ export class PropertyLevel extends UpgradeLevel {
         const [sx, sy, a] = this._sample(t);
         // Neo mép dưới ảnh: dịch y để đáy đứng yên khi co dãn
         const base = this._base.get(node)!;
+        const bs = this._baseScale.get(node)!;
         const tf = node.getComponent(UITransform);
-        const dy = tf ? tf.anchorY * tf.height * (sy - 1) : 0;
-        node.setScale(sx, sy, 1);
+        const dy = tf ? tf.anchorY * tf.height * bs.y * (sy - 1) : 0;
+        node.setScale(bs.x * sx, bs.y * sy, bs.z);
         node.setPosition(base.x, base.y + dy, base.z);
         node.getComponent(UIOpacity)!.opacity = Math.round(255 * a);
         // Nháy trắng: lên trắng từ StartFade, về màu từ EndFade
@@ -142,7 +147,8 @@ export class PropertyLevel extends UpgradeLevel {
     private _reset(node: Node, active: boolean): void {
         const base = this._base.get(node);
         if (base) node.setPosition(base);
-        node.setScale(1, 1, 1);
+        const bs = this._baseScale.get(node);
+        if (bs) node.setScale(bs);
         const op = node.getComponent(UIOpacity);
         if (op) op.opacity = 255;
         const sp = node.getComponent(Sprite);
@@ -167,6 +173,6 @@ export class PropertyLevel extends UpgradeLevel {
     }
 
     private _images(): Node[] {
-        return this.node.children.filter(c => !!c.getComponent(Sprite));
+        return this.node.children.filter(c => !!c.getComponent(UIRenderer));
     }
 }
