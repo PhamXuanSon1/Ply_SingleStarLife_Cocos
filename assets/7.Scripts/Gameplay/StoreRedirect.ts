@@ -42,10 +42,10 @@ export class StoreRedirect extends Component {
         this._buttonNodes.forEach(n => n.isValid && n.off(Node.EventType.TOUCH_START, this._onButtonTouch, this));
     }
 
-    /** Mọi nút đã bấm (oneShot) hoặc hết level. */
+    /** Mọi nút đã bấm. */
     private _allButtonsDone(): boolean {
         const list = this.buttonManager?.buttons.filter(b => b?.button) || [];
-        return list.length > 0 && list.every(b => b.used || b.badge <= 0);
+        return list.length > 0 && list.every(b => b.used);
     }
 
     private _arm(): void {
