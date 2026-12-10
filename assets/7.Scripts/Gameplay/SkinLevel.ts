@@ -35,8 +35,17 @@ export class SkinLevel extends UpgradeLevel {
     get value(): string { this._init(); return this._level > 0 ? this._options![this._level - 1] : ''; }
 
     levelUp(): boolean {
-        if (this.remaining <= 0) return false;
-        this._level++;
+        return this._goTo(this.level + 1);
+    }
+
+    levelUpMax(): boolean {
+        return this._goTo(this.maxLevel);
+    }
+
+    /** Đổi thẳng sang level `target` (1 lần flash). */
+    private _goTo(target: number): boolean {
+        if (target <= this.level || target > this.maxLevel) return false;
+        this._level = target;
         const value = this.value;
         const apply = () => this.character?.setPart(this.category, value);
         if (this.flash) this.flash.play(apply);

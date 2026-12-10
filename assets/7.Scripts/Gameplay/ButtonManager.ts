@@ -27,6 +27,9 @@ export class UpgradeButton {
     @property({ type: [UpgradeLevel], tooltip: 'Các mục nút này nâng (PropertyLevel / SkinLevel). Mỗi lần bấm, mọi mục chưa tối đa lên 1 level' })
     properties: UpgradeLevel[] = [];
 
+    /** Đã bấm (chế độ oneShot): nút xám hẳn, bấm vẫn có phản hồi (hiệu ứng, âm thanh) nhưng không nâng gì. */
+    used = false;
+
     /** Số level đã trả tiền nhưng chưa nâng (đang chờ delay), theo từng property. */
     queued = new Map<UpgradeLevel, number>();
 
@@ -49,6 +52,7 @@ export class UpgradeButton {
  * - Badge = số level còn lại lớn nhất trong các property của nút. Hết (0) thì ẩn badge, bấm không làm gì.
  * - Bấm khi đủ tiền: trừ giá, badge giảm 1, các property chưa tối đa lần lượt lên 1 level theo thứ tự trong danh sách,
  *   mỗi cái cách nhau Step Delay.
+ * - One Shot: mỗi nút chỉ bấm được 1 lần, mọi property lên thẳng level tối đa (1 FX), bấm xong nút xám hẳn; bấm lại vẫn nhận (hiệu ứng nút, âm thanh) nhưng không trừ tiền, không nâng.
  */
 @ccclass('ButtonManager')
 @menu('Gameplay/ButtonManager')
@@ -61,6 +65,12 @@ export class ButtonManager extends Component {
 
     @property({ tooltip: 'Khoảng cách giữa hai property đổi liên tiếp khi bấm nâng cấp (giây). 0 = đổi cùng lúc' })
     stepDelay = 0.25;
+
+    @property({ tooltip: 'Mỗi nút chỉ bấm được 1 lần: mọi property lên thẳng level tối đa, bấm xong nút xám hẳn (fill = 0), bấm lại không nâng gì' })
+    oneShot = true;
+
+    @property({ tooltip: 'Hiện badge số level còn lại trên nút. Tắt = luôn ẩn badge' })
+    showBadge = false;
 
     start(): void {
         // start: các mục đã đặt level trong onLoad (SkinLevel tự đọc Spine khi được hỏi)
@@ -82,8 +92,17 @@ export class ButtonManager extends Component {
     update(): void {
         for (const b of this.buttons) {
             if (!b?.fill) continue;
-            b.fill.setProgress(b.badge <= 0 ? 1 : this._progress(b));
+            b.fill.setProgress(b.used ? 0 : b.badge <= 0 ? 1 : this._progress(b));
         }
+    }
+
+    /** Nút đầu tiên trong danh sách (trái → phải) bấm được ngay: chưa dùng, còn level, đủ tiền và fan. Không có thì null. */
+    get readyButton(): Button | null {
+        for (const b of this.buttons) {
+            if (!b?.button || !b.button.node.activeInHierarchy || b.used || b.badge <= 0) continue;
+            if (this._progress(b) >= 1) return b.button;
+        }
+        return null;
     }
 
     /** Tiến độ mở nút 0..1: phần thấp hơn giữa tiền / giá và fan / fan cần. */
@@ -98,16 +117,23 @@ export class ButtonManager extends Component {
     /** Bấm nút i: còn level và đủ tiền thì trừ tiền, nâng level. Trả về true nếu nâng được. */
     press(i: number): boolean {
         const b = this.buttons[i];
-        if (!b || b.badge <= 0 || !this.economy) return false;
+        if (!b || b.used || b.badge <= 0 || !this.economy) return false;
         if (this.economy.fan < b.requiredFans) return false;
         if (b.cost > 0 && !this.economy.trySpend(b.cost)) return false;
         const targets = b.properties.filter(p => p && b.left(p) > 0);
-        targets.forEach(p => b.queued.set(p, (b.queued.get(p) || 0) + 1));
+        // One Shot: lên thẳng level tối đa; thường: lên 1 level
+        const levels = (p: UpgradeLevel) => this.oneShot ? b.left(p) : 1;
+        const counts = targets.map(levels);
+        targets.forEach((p, k) => b.queued.set(p, (b.queued.get(p) || 0) + counts[k]));
+        if (this.oneShot) {
+            b.used = true;
+        }
         this._refreshBadge(b);
         targets.forEach((p, k) => {
             const step = () => {
-                b.queued.set(p, Math.max(0, (b.queued.get(p) || 0) - 1));
-                p.levelUp();
+                b.queued.set(p, Math.max(0, (b.queued.get(p) || 0) - counts[k]));
+                if (this.oneShot) p.levelUpMax();
+                else p.levelUp();
                 this._refreshBadge(b);
             };
             if (k === 0 || this.stepDelay <= 0) step();
@@ -122,6 +148,6 @@ export class ButtonManager extends Component {
         if (!label) return;
         const n = b.badge;
         label.string = String(n);
-        if (label.node.parent) label.node.parent.active = n > 0;
+        if (label.node.parent) label.node.parent.active = this.showBadge && n > 0;
     }
 }

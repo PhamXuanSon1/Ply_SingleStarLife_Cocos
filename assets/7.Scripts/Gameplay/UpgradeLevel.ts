@@ -18,4 +18,11 @@ export class UpgradeLevel extends Component {
 
     /** Nâng 1 level. Đã tối đa thì trả về false. */
     levelUp(): boolean { return false; }
+
+    /** Nâng thẳng lên level tối đa (lớp con nên override để chỉ chạy 1 FX). Đã tối đa thì trả về false. */
+    levelUpMax(): boolean {
+        let ok = false;
+        while (this.remaining > 0 && this.levelUp()) ok = true;
+        return ok;
+    }
 }

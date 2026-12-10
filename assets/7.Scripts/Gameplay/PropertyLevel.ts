@@ -63,11 +63,20 @@ export class PropertyLevel extends UpgradeLevel {
     }
 
     levelUp(): boolean {
-        if (this.remaining <= 0) return false;
+        return this._goTo(this._level + 1);
+    }
+
+    levelUpMax(): boolean {
+        return this._goTo(this.maxLevel);
+    }
+
+    /** Đổi thẳng từ ảnh hiện tại sang ảnh của level `target` (1 lần FX). */
+    private _goTo(target: number): boolean {
+        if (target <= this._level || target > this.maxLevel) return false;
         const images = this._images();
         if (this._fxTime >= 0) this._finishFx();
         const from = this._level > 0 ? images[this._level - 1] : null;
-        this._level++;
+        this._level = target;
         const to = images[this._level - 1];
         if (this.overlayNext && from) {
             to.active = true;
