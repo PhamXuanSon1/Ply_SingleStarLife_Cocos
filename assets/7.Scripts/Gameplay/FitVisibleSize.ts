@@ -1,13 +1,15 @@
 import { _decorator, Component, UITransform, view, Widget } from 'cc';
-const { ccclass, menu, property, requireComponent } = _decorator;
+const { ccclass, executionOrder, menu, property, requireComponent } = _decorator;
 
 /**
  * Cho node HUD phủ phần màn hình nằm trong nền rõ (không lấn sang vùng mờ hai bên),
  * và phóng to theo chiều rộng như CanvasScaler "match width" của Unity.
  * Rộng hiển thị W = min(rộng màn, maxWidth); scale = W / designWidth.
  * Con dùng Widget (top/bottom/left/right) sẽ bám đúng mép vùng này.
+ * Chạy trước UI (executionOrder âm): UI.bind() đặt node neo theo world position, HUD phải đổi scale xong trước.
  */
 @ccclass('FitVisibleSize')
+@executionOrder(-10)
 @menu('Gameplay/FitVisibleSize')
 @requireComponent(UITransform)
 export class FitVisibleSize extends Component {
