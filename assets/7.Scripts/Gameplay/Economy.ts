@@ -39,6 +39,9 @@ export class Economy extends Component {
     @property({ type: Node, tooltip: 'Icon tiền, đập theo nhịp khi đang giữ chạm' })
     cashIcon: Node | null = null;
 
+    @property({ tooltip: 'Chữ đứng trước số tiền (ví dụ "$")' })
+    cashPrefix = '';
+
     @property({ tooltip: 'Tiền lúc bắt đầu' })
     startCash = 0;
 
@@ -160,7 +163,7 @@ export class Economy extends Component {
     }
 
     private _render(force: boolean): void {
-        const c = formatNumber(this._shownCash);
+        const c = this.cashPrefix + formatNumber(this._shownCash);
         if (this.cashLabel && (force || c !== this._cashText)) {
             this._cashText = c;
             this.cashLabel.string = c;
@@ -190,7 +193,8 @@ export class Economy extends Component {
             .to(0.12, { scale: v3(base.x * this.burstScale, base.y * this.burstScale, base.z) }, { easing: 'quadOut' })
             .to(0.25, { scale: base }, { easing: 'backOut' })
             .start();
-        this._floatText(label, (amount >= 0 ? '+' : '-') + formatNumber(Math.abs(amount)));
+        const prefix = label === this.cashLabel ? this.cashPrefix : '';
+        this._floatText(label, (amount >= 0 ? '+' : '-') + prefix + formatNumber(Math.abs(amount)));
     }
 
     /** Chữ "+N" nhân bản từ label, xuất hiện phía trên label, bay lên rồi mờ dần, tự huỷ. */
