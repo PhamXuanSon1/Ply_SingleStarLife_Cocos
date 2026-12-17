@@ -1,4 +1,5 @@
 import { _decorator, Component, instantiate, Label, Node, Tween, tween, UIOpacity, v3, Vec3 } from 'cc';
+import { pc } from '../Manager/PointerController';
 import { MoneyBurstFx } from './MoneyBurstFx';
 const { ccclass, property, menu } = _decorator;
 
@@ -47,6 +48,9 @@ export class Economy extends Component {
 
     @property({ tooltip: 'Fan lúc bắt đầu' })
     startFan = 0;
+
+    @property({ tooltip: 'Chỉ bắt đầu tăng tiền / fan sau lần chạm đầu tiên' })
+    waitFirstTouch = true;
 
     @property({ tooltip: 'Tiền tự tăng mỗi giây (luôn chạy)' })
     cashPerSec = 1000;
@@ -123,6 +127,7 @@ export class Economy extends Component {
     };
 
     protected update(dt: number): void {
+        if (this.waitFirstTouch && (!pc || pc.first)) return;
         const holding = !!this.moneyFx && this.moneyFx.isHolding;
         this._cash += this.cashPerSec * dt;
         this._fan += (holding ? this.holdFanPerSec : this.fanPerSec) * dt;
