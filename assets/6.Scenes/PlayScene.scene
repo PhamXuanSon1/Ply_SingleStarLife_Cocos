@@ -6146,7 +6146,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -366.526,
+      "y": -408.008,
       "z": 0
     },
     "_lrot": {
@@ -6184,8 +6184,8 @@
     "__prefab": null,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 593.9999389648438,
-      "height": 152.08
+      "width": 706.1320190429688,
+      "height": 169.972
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -6217,10 +6217,10 @@
     "_string": "HOLD TO RAP",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_actualFontSize": 100,
-    "_fontSize": 100,
+    "_actualFontSize": 119.4,
+    "_fontSize": 119.4,
     "_fontFamily": "Arial",
-    "_lineHeight": 108,
+    "_lineHeight": 122.2,
     "_overflow": 0,
     "_enableWrapText": true,
     "_font": {
@@ -7949,7 +7949,7 @@
     },
     "unlockTime": 5,
     "singToUnlock": false,
-    "hint": "UPGRADE YOUR JUNK YARD",
+    "hint": "UPGRADE YOUR HOUSE",
     "levels": 0,
     "properties": [
       {
@@ -8635,9 +8635,9 @@
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 96,
-    "_fontSize": 96,
+    "_fontSize": 120,
     "_fontFamily": "Arial",
-    "_lineHeight": 104,
+    "_lineHeight": 130,
     "_overflow": 2,
     "_enableWrapText": false,
     "_font": {
@@ -8659,7 +8659,7 @@
       "b": 0,
       "a": 255
     },
-    "_outlineWidth": 8,
+    "_outlineWidth": 10,
     "_enableShadow": false,
     "_shadowColor": {
       "__type__": "cc.Color",
@@ -8824,8 +8824,8 @@
     "__prefab": null,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 900,
-      "height": 147
+      "width": 1000,
+      "height": 180
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -8980,7 +8980,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 58,
+      "y": 70.375,
       "z": 0
     },
     "_lrot": {
@@ -9409,8 +9409,8 @@
     "_prefab": null,
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 1.884,
-      "y": 63.432,
+      "x": -1.541,
+      "y": 60.006,
       "z": 0
     },
     "_lrot": {
@@ -9422,9 +9422,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
+      "x": 0.7,
+      "y": 0.7,
+      "z": 0.7
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -9448,8 +9448,8 @@
     "__prefab": null,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 137,
-      "height": 165
+      "width": 245,
+      "height": 254
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -9479,7 +9479,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "674d00cb-1d81-4962-9e8e-df264a1ba437@f9941",
+      "__uuid__": "1537e372-6ae7-4152-a427-06d06cf27537@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -12870,7 +12870,7 @@
     },
     "unlockTime": 10,
     "singToUnlock": true,
-    "hint": "GET A GIRLFRIEND",
+    "hint": "GET A DANCE!",
     "levels": 1,
     "properties": [
       {
