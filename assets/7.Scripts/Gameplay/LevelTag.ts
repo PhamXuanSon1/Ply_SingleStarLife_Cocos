@@ -7,7 +7,8 @@ const { ccclass, property, menu } = _decorator;
  * UpgradeShop gọi setLevel() sau mỗi lần nâng cấp: số level lấy theo Levels (số giả, không cộng dồn),
  * danh hiệu đổi theo Titles, nhãn nảy lên.
  * Bật Follow Head thì nhãn đi theo vị trí bone đầu (Bone Name) mỗi frame, chỉ theo vị trí, không xoay theo bone.
- * Tắt thì nhãn đứng yên ở vị trí đặt trong scene.
+ * Bật thêm Horizontal Only thì chỉ bám theo chiều ngang của đầu, độ cao giữ như vị trí đặt trong scene.
+ * Tắt Follow Head thì nhãn đứng yên ở vị trí đặt trong scene.
  */
 @ccclass('LevelTag')
 @menu('Gameplay/LevelTag')
@@ -32,6 +33,9 @@ export class LevelTag extends Component {
     }
     @property
     private _followHead = true;
+
+    @property({ tooltip: 'Chỉ bám đầu theo chiều ngang (trái/phải); độ cao giữ như vị trí đặt trong scene', visible(this: LevelTag) { return this._followHead; } })
+    horizontalOnly = false;
 
     @property({ type: sp.Skeleton, tooltip: 'Spine nhân vật để bám theo đầu', visible(this: LevelTag) { return this._followHead; } })
     skeleton: sp.Skeleton | null = null;
@@ -92,7 +96,8 @@ export class LevelTag extends Component {
         this._p.set(bone.worldX, bone.worldY, 0);
         skTf.convertToWorldSpaceAR(this._p, this._p);
         parent.convertToNodeSpaceAR(this._p, this._p);
-        this.node.setPosition(this._p.x + this.followOffset.x, this._p.y + this.followOffset.y, this.node.position.z);
+        const y = this.horizontalOnly ? this._home.y : this._p.y + this.followOffset.y;
+        this.node.setPosition(this._p.x + this.followOffset.x, y, this.node.position.z);
     }
 
     update(dt: number): void {

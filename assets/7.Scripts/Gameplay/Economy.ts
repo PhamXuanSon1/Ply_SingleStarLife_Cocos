@@ -43,13 +43,13 @@ export class Economy extends Component {
     waitFirstTouch = true;
 
     @property({ tooltip: 'Tiền mỗi giây khi đang giữ chạm (trước hệ số)' })
-    holdPerSec = 1250;
+    holdPerSec = 1500;
 
     @property({ tooltip: 'Tiền cộng mỗi lần chạm (trước hệ số), để chạm liên tục cũng kiếm được như giữ' })
-    tapCash = 250;
+    tapCash = 300;
 
     @property({ tooltip: 'Tiền mỗi giây khi không chạm (trước hệ số)' })
-    idlePerSec = 100;
+    idlePerSec = 120;
 
     @property({ min: 0, tooltip: 'Độ trễ chữ đuổi theo số thật (giây). 0 = nhảy ngay' })
     countSmoothTime = 0.12;

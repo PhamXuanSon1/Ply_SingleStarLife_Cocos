@@ -32,11 +32,17 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
 
 - Bắt đầu: garage cũ, Rabbit áo rách (`Chap1` skin `clothes/1 hat/1 jewelry/0 mic/1`), máy hát rỉ (`speaker_1`), xe máy rỉ (`bike1_0`), lò nướng (`backyard_1`).
   Ẩn logo (UI tên), thanh menu dưới (`BotBG` đã xoá), nút Install dọc (bị 4 nút che), chữ "Tap to play".
-- Nhãn `Lv.N <danh hiệu>` (`LevelTag`, RichText): số level giả `1 / 15 / 60` (`levels`, thiếu thì giữ số cuối), danh hiệu Poor Rabbit → Street Rapper → Rising Star → Superstar.
-  `Lv.N` vàng, danh hiệu trắng, viền đen. `followHead` bật: bám vị trí bone `head` (không xoay theo); tắt: đứng yên ở vị trí trong scene.
-- Tut "HOLD TO RAP" + tay giữ trên nhân vật. Giữ: 1250$/s, mỗi lần chạm +250$, không chạm 100$/s; nhân hệ số `[1, 2.5, 6, 10]` theo số lần đã nâng (`Economy`, `UpgradeShop`).
+- Nhãn `Lv.N <danh hiệu>` (`LevelTag`, RichText): số level giả theo `levels` (scene: `1 / 5 / 15 / 60`), danh hiệu Poor Rabbit → Street Rapper → Rising Star → Superstar.
+  `Lv.N` vàng, danh hiệu trắng, viền đen. `followHead` bật: bám vị trí bone `head` (không xoay theo), thêm `horizontalOnly` thì chỉ bám ngang, giữ độ cao trong scene;
+  tắt: đứng yên ở vị trí trong scene (scene hiện tắt).
+- Tut "HOLD TO RAP" + tay giữ trên nhân vật. Giữ: 1500$/s, mỗi lần chạm +300$, không chạm 120$/s (đã +20%); tiền bay 38.4 tờ/s khi giữ, 5 tờ mỗi lần chạm; nhân hệ số `[1, 2.5, 6, 10]` theo số lần đã nâng (`Economy`, `UpgradeShop`).
   Đo trong preview: $5K sau ~4 s giữ, $20K sau ~6.5 s nữa, $50K sau ~7 s nữa.
-- 4 nút (`ShopButton`), mỗi lần mua nút đổi sang món kế, giá cao hơn:
+- 4 nút = 4 instance của prefab `5.Prefabs/Gameplay/UpgradeButton` (`ShopButton`), mỗi lần mua nút đổi sang món kế, giá cao hơn.
+  Mỗi nút một nền màu (Outfit `btn_purple`, Mic `btn_green`, Map `btn_yellow`, Car `btn_blue`); chưa đủ tiền thì nền + hình xám bằng
+  `Sprite.grayscale` (không cần ảnh xám). Hình món tự co vừa `IconBox` (giữ tỉ lệ), chỉnh từng tier bằng `iconScale`/`iconOffset`;
+  xem trong editor bằng `previewTier` / `previewLocked`. Hình dùng sprite vật đã có trong scene (biệt thự, loa, hồ bơi, xe) để khỏi
+  thêm icon vào build; chỉ bộ đồ và 2 món teaser không có vật trong scene nên vẫn dùng icon `Icons/Product`.
+  Instance chỉnh qua Inspector (override); tham chiếu từ scene vào nút (UpgradeShop.buttons, TutorialDim) phải gán bằng editor.
 
   | Nút | Lần 1 | Lần 2 | Món teaser (bấm = store) |
   |---|---|---|---|
@@ -49,6 +55,8 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
   Mic theo bộ đồ (`CharacterLook`): áo rách cầm mic tay `mic/1` → `mic/3`; skeleton `Chap3` không có mic tay (`mic/7-9` rỗng) nên dùng mic đứng
   `20107` (đen) → `20109` (vàng), node `Character/StandMic_*`.
 - Bạn gái (`GirlfriendDance`): nhân vật đang rap thì `dance`, không rap thì `idle` (chuyển mượt 0.2 s). `emote/*` chỉ là tư thế mặt 0 s, không dùng.
+  Ngực nảy khi `dance` là do key deform mesh (3 timeline 9/17/10 frame), bone `chest` đứng yên; các `idle*` chỉ 1 frame nên không nảy.
+  Cả 3 bạn gái dùng chung animation này. Chưa sửa (đang chờ quyết định cách xử lý).
 - Được nâng 3 lần; lần bấm nút thứ 4 (nút nào cũng được) → store. Bấm món teaser → store.
   Dự phòng: nâng đủ 3 lần mà 8 s không bấm thì chạm đâu cũng ra store (`StoreRedirect.afterDoneDelay`). `timeLimit` = 0 (tắt).
 
