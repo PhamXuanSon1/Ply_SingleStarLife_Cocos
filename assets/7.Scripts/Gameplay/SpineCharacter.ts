@@ -105,6 +105,8 @@ export class SpineCharacter extends Component {
 
     private _spine: sp.Skeleton | null = null;
     private _current: string[] = [];
+    /** Slot bị ẩn hẳn (bỏ attachment khỏi skin ghép), ví dụ "glasses". */
+    private _hidden: string[] = [];
     private _dirty = true;
     /** Skeleton runtime đã ghép; khác skeleton hiện tại = sp.Skeleton vừa tạo lại, phải ghép lại. */
     private _appliedSkel: sp.spine.Skeleton | null = null;
@@ -197,9 +199,13 @@ export class SpineCharacter extends Component {
         return this._animOptions.slice();
     }
 
-    /** Thay toàn bộ bộ skin, ví dụ setSkins(["clothes/1", "hat/2", "mic/2"]). */
-    setSkins(names: string[]): boolean {
+    /**
+     * Thay toàn bộ bộ skin, ví dụ setSkins(["clothes/1", "hat/2", "mic/2"]).
+     * hiddenSlots: slot bỏ trống dù skin có attachment, ví dụ ["glasses"] để dùng mũ mà không đeo kính.
+     */
+    setSkins(names: string[], hiddenSlots: string[] = []): boolean {
         this._current = this._unique(names);
+        this._hidden = this._unique(hiddenSlots);
         return this._apply();
     }
 
@@ -347,6 +353,17 @@ export class SpineCharacter extends Component {
             const s = data.findSkin(name);
             if (s) combined.addSkin(s);
             else if (DEBUG || EDITOR) console.warn(`[SpineCharacter] Không có skin "${name}" trong ${spine.skeletonData.name}`);
+        }
+
+        for (const slotName of this._hidden) {
+            const slot = data.findSlot(slotName);
+            if (!slot) {
+                if (DEBUG || EDITOR) console.warn(`[SpineCharacter] Không có slot "${slotName}" trong ${spine.skeletonData.name}`);
+                continue;
+            }
+            const names: string[] = [];
+            for (const e of combined.getAttachments()) if (e.slotIndex === slot.index) names.push(e.name);
+            for (const n of names) combined.removeAttachment(slot.index, n);
         }
 
         skel.setSkin(combined);

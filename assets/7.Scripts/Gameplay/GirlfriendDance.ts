@@ -21,6 +21,9 @@ export class GirlfriendDance extends Component {
     @property({ tooltip: 'Animation khi nhân vật không hát' })
     idleAnim = 'idle';
 
+    @property({ tooltip: 'Thời gian chuyển mượt giữa hai animation (giây)' })
+    mix = 0.2;
+
     private _applied = new Map<sp.Skeleton, string>();
 
     update(): void {
@@ -31,6 +34,10 @@ export class GirlfriendDance extends Component {
                 continue;
             }
             if (this._applied.get(sk) === anim) continue;
+            if (!this._applied.has(sk) && this.mix > 0) {
+                sk.setMix(this.singAnim, this.idleAnim, this.mix);
+                sk.setMix(this.idleAnim, this.singAnim, this.mix);
+            }
             this._applied.set(sk, anim);
             sk.setAnimation(0, anim, true);
         }

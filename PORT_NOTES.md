@@ -7,9 +7,12 @@
 | `\\svmkt\marketingcollection\Videos\Singer Star Life\resources\T27.cheat.apk` | Bản mới nhất (có chapter 3). Unity 6000.3, IL2CPP, Addressables trong APK (`{RuntimePath}`), Spine 4.2 |
 | `...\resources\asset\` (Anim, APK/Star life.cheat_v2.apk, Audio, PNG, PSD) | Nguồn rời. Zip `T27 - backup - Idle clicker-...zip` trùng byte với thư mục này (560/560 file), không có gì thêm |
 | `...\resources\linh tinh\` | `T27.cheat_2.apk` = APK v2 ở trên; icons_game (4 icon promo, đã lấy), screenshots_final (ảnh marketing, không lấy) |
+| `...\resources\asset_new\`, `SingerStarLife_T27_mod.apk` (thêm 23/12) | Đã so: ảnh không có bản nào nhỏ hơn bản đang dùng; mod APK cùng texture với bản cheat (chỉ thêm `libgadget.so`) |
 
-Thứ tự ưu tiên khi trùng ảnh: Texture2D trong APK mới nhất > ảnh rời (chỉ khi APK là bản thu nhỏ của cùng hình) > APK cũ.
-Ảnh trùng hình khác tên (ID trong APK vs tên rời: `10101` = `house1_1`, `gift_9101` = `9101`…) chỉ giữ một bản, ưu tiên bản scene đang dùng.
+Khi trùng hình (so ảnh thu nhỏ 16×16 sau khi cắt viền trong suốt, kể cả khác tên: `10101` = `house1_1`, `gift_9101` = `9101`…), giữ **bản độ phân giải thấp nhất**;
+cùng độ phân giải thì giữ **file nhỏ nhất**. Nội dung thay vào file đang có (giữ tên + uuid). Mọi cặp đổi đã soát bằng mắt
+(loại các cặp giống ở ảnh nhỏ nhưng khác hình: `Story/50001` ≠ `bg1_2`, `10305` ≠ `10306`, `city_progress_stroke` ≠ `progress_circle_stroke`).
+Chapter 3 (nền `10307-10309` 1254×2048, biệt thự `10107-10109`, hồ bơi, xe, loa) chỉ có một độ phân giải trong mọi nguồn.
 
 ## Asset đã port
 
@@ -29,19 +32,23 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
 
 - Bắt đầu: garage cũ, Rabbit áo rách (`Chap1` skin `clothes/1 hat/1 jewelry/0 mic/1`), máy hát rỉ (`speaker_1`), xe máy rỉ (`bike1_0`), lò nướng (`backyard_1`).
   Ẩn logo (UI tên), thanh menu dưới (`BotBG` đã xoá), nút Install dọc (bị 4 nút che), chữ "Tap to play".
-- Nhãn `Lv.N <danh hiệu>` trên đầu (`LevelTag`): Poor Rabbit → Street Rapper → Rising Star → Superstar.
+- Nhãn `Lv.N <danh hiệu>` (`LevelTag`, RichText): số level giả `1 / 15 / 60` (`levels`, thiếu thì giữ số cuối), danh hiệu Poor Rabbit → Street Rapper → Rising Star → Superstar.
+  `Lv.N` vàng, danh hiệu trắng, viền đen. `followHead` bật: bám vị trí bone `head` (không xoay theo); tắt: đứng yên ở vị trí trong scene.
 - Tut "HOLD TO RAP" + tay giữ trên nhân vật. Giữ: 1250$/s, mỗi lần chạm +250$, không chạm 100$/s; nhân hệ số `[1, 2.5, 6, 10]` theo số lần đã nâng (`Economy`, `UpgradeShop`).
   Đo trong preview: $5K sau ~4 s giữ, $20K sau ~6.5 s nữa, $50K sau ~7 s nữa.
 - 4 nút (`ShopButton`), mỗi lần mua nút đổi sang món kế, giá cao hơn:
 
   | Nút | Lần 1 | Lần 2 | Món teaser (bấm = store) |
   |---|---|---|---|
-  | Outfit | $5K: bộ Chap2 `clothes/4…` | $60K: `clothes/6…` | $150K `icon_30107` |
-  | Mic/loa | $20K: máy hát vàng + mic vàng | $80K: loa party `20309` + mic `mic/6` | $200K `icon_20208` |
+  | Outfit | $5K: vest hồng cao bồi (Spine `Chap3` `clothes/9 hat/9 jewelry/9`) | $60K: áo da đen (`clothes/7 hat/7 jewelry/7`, ẩn slot `glasses` cho giống ảnh game) | $150K `icon_30108` |
+  | Mic/loa | $20K: máy hát vàng + mic vàng | $80K: loa party `20309` | $200K `icon_20208` |
   | Map | $50K: biệt thự `10108`, nền `10308`, hồ bơi `10408`, bạn gái 1 cổ vũ | $120K: `10109`/`10309`/`10409` | $300K `icon_10409` |
   | Supercar | $100K: `10209` | – | $250K `icon_10208` |
 
   Giá lần 2 cao hơn lần 1 của nút sau để người chơi nâng nhiều loại.
+  Mic theo bộ đồ (`CharacterLook`): áo rách cầm mic tay `mic/1` → `mic/3`; skeleton `Chap3` không có mic tay (`mic/7-9` rỗng) nên dùng mic đứng
+  `20107` (đen) → `20109` (vàng), node `Character/StandMic_*`.
+- Bạn gái (`GirlfriendDance`): nhân vật đang rap thì `dance`, không rap thì `idle` (chuyển mượt 0.2 s). `emote/*` chỉ là tư thế mặt 0 s, không dùng.
 - Được nâng 3 lần; lần bấm nút thứ 4 (nút nào cũng được) → store. Bấm món teaser → store.
   Dự phòng: nâng đủ 3 lần mà 8 s không bấm thì chạm đâu cũng ra store (`StoreRedirect.afterDoneDelay`). `timeLimit` = 0 (tắt).
 
