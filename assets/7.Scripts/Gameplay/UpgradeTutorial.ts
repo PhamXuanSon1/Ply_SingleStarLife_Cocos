@@ -1,18 +1,19 @@
-import { _decorator, Component, Label, Node } from 'cc';
-import { ButtonManager, UpgradeButton } from './ButtonManager';
+import { _decorator, Component, Node } from 'cc';
+import { ShopButton } from './ShopButton';
+import { UpgradeShop } from './UpgradeShop';
 import { MoneyBurstFx } from './MoneyBurstFx';
 const { ccclass, property, menu } = _decorator;
 
 /**
- * Hướng dẫn bấm nút mỗi khi một nút vừa mở (ButtonManager.readyEntry): bật node Showing, ghi Hint của nút vào Label,
- * khoá chạm màn hình (MoneyBurstFx không phụt tiền), chỉ nút nhận chạm. Bấm nút đó thì tắt, mở khoá.
+ * Hướng dẫn lần nâng cấp đầu: khi nút đầu tiên đủ tiền (UpgradeShop.readyButton, chưa nâng lần nào) thì bật node Showing,
+ * khoá chạm màn hình (MoneyBurstFx không phụt tiền), chỉ nút nhận chạm. Nâng xong thì tắt, mở khoá, không hiện lại.
  * Node Showing là tín hiệu cho phần khác: TutorialDim (lớp tối + chữ) hiện theo, StoreRedirect dừng đồng hồ theo.
  */
 @ccclass('UpgradeTutorial')
 @menu('Gameplay/UpgradeTutorial')
 export class UpgradeTutorial extends Component {
-    @property({ type: ButtonManager, tooltip: 'Nguồn nút vừa mở (readyEntry)' })
-    buttonManager: ButtonManager | null = null;
+    @property({ type: UpgradeShop, tooltip: 'Cửa hàng nâng cấp' })
+    shop: UpgradeShop | null = null;
 
     @property({ type: MoneyBurstFx, tooltip: 'Khoá chạm màn hình trong lúc hướng dẫn' })
     moneyFx: MoneyBurstFx | null = null;
@@ -20,13 +21,10 @@ export class UpgradeTutorial extends Component {
     @property({ type: Node, tooltip: 'Node bật trong lúc hướng dẫn (trigger cho TutorialDim, pause cho StoreRedirect). Để tắt sẵn' })
     showing: Node | null = null;
 
-    @property({ type: Label, tooltip: 'Label hiện Hint của nút đang mở (ví dụ "Get a Girlfriend"). Hint trống thì giữ chữ sẵn có' })
-    label: Label | null = null;
-
     @property({ min: 0, tooltip: 'Nút phải mở liên tục bao lâu thì mới vào hướng dẫn (giây), khớp Show Delay của ButtonHandHint' })
     showDelay = 0.2;
 
-    private _target: UpgradeButton | null = null;
+    private _target: ShopButton | null = null;
     private _readyTime = 0;
 
     onLoad(): void {
@@ -34,13 +32,13 @@ export class UpgradeTutorial extends Component {
     }
 
     update(dt: number): void {
-        const bm = this.buttonManager;
-        if (!bm) return;
-        const ready = bm.readyEntry;
+        const shop = this.shop;
+        if (!shop) return;
         if (!this._target) {
+            const ready = shop.upgrades === 0 ? shop.readyButton : null;
             this._readyTime = ready ? this._readyTime + dt : 0;
             if (ready && this._readyTime >= this.showDelay) this._start(ready);
-        } else if (this._target.used || ready !== this._target) {
+        } else if (shop.upgrades > 0 || !this._target.ready) {
             this._end();
         }
     }
@@ -49,9 +47,8 @@ export class UpgradeTutorial extends Component {
         if (this._target) this._end();
     }
 
-    private _start(b: UpgradeButton): void {
+    private _start(b: ShopButton): void {
         this._target = b;
-        if (this.label && b.hint) this.label.string = b.hint;
         if (this.moneyFx) this.moneyFx.inputLocked = true;
         if (this.showing) this.showing.active = true;
     }

@@ -81,8 +81,8 @@ export class MoneyBurstFx extends Component {
     private _free: Bill[] = [];
     private _tmp = new Vec3();
 
-    /** Gọi mỗi lần bắn ra 1 tờ tiền (Economy cộng tiền theo tờ). */
-    onBillEmitted: (() => void) | null = null;
+    /** Gọi mỗi lần chạm xuống trong touchArea (Economy cộng tiền mỗi lần chạm). */
+    onPress: (() => void) | null = null;
 
     /** Đang giữ chạm (đang phụt tiền). */
     get isHolding(): boolean {
@@ -109,6 +109,7 @@ export class MoneyBurstFx extends Component {
         this._holding = true;
         this._acc = 0;
         for (let i = 0; i < this.burstOnTouch; i++) this._emit();
+        this.onPress?.();
     }
 
     /** Kéo ra ngoài touchArea thì ngừng phụt, kéo vào lại (chưa thả tay) thì phụt tiếp. */
@@ -184,7 +185,6 @@ export class MoneyBurstFx extends Component {
         b.node.active = true;
         b.node.setSiblingIndex(this.node.children.length - 1);
         this._live.push(b);
-        this.onBillEmitted?.();
     }
 
     private _create(): Bill {

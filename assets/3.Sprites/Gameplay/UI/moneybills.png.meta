@@ -1,0 +1,134 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "904c1799-13fb-404f-8d30-e0cc5ef66bdd",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "904c1799-13fb-404f-8d30-e0cc5ef66bdd@6c48a",
+      "displayName": "moneybills",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "904c1799-13fb-404f-8d30-e0cc5ef66bdd",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "904c1799-13fb-404f-8d30-e0cc5ef66bdd@f9941",
+      "displayName": "moneybills",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": -4,
+        "offsetY": -22,
+        "trimX": 12,
+        "trimY": 72,
+        "width": 480,
+        "height": 412,
+        "rawWidth": 512,
+        "rawHeight": 512,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -240,
+            -206,
+            0,
+            240,
+            -206,
+            0,
+            -240,
+            206,
+            0,
+            240,
+            206,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            12,
+            440,
+            492,
+            440,
+            12,
+            28,
+            492,
+            28
+          ],
+          "nuv": [
+            0.0234375,
+            0.0546875,
+            0.9609375,
+            0.0546875,
+            0.0234375,
+            0.859375,
+            0.9609375,
+            0.859375
+          ],
+          "minPos": [
+            -240,
+            -206,
+            0
+          ],
+          "maxPos": [
+            240,
+            206,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "904c1799-13fb-404f-8d30-e0cc5ef66bdd@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "904c1799-13fb-404f-8d30-e0cc5ef66bdd@6c48a"
+  }
+}

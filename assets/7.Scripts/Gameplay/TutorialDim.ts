@@ -1,5 +1,5 @@
 import { _decorator, Color, Component, Node, Sprite, UIOpacity, UIRenderer } from 'cc';
-import { ButtonGrayFill } from './ButtonGrayFill';
+import { ShopButton } from './ShopButton';
 const { ccclass, property, menu } = _decorator;
 
 /**
@@ -8,8 +8,7 @@ const { ccclass, property, menu } = _decorator;
  * (chữ, tay, nút được chỉ): cái gì vẽ trước nó thì bị tối, vẽ sau thì giữ sáng.
  * Hiện khi bất kỳ node trong Triggers đang bật (activeInHierarchy); tắt hết thì mờ dần rồi tắt phần vẽ.
  * Texts: chữ đi kèm hướng dẫn, mờ vào / ra cùng lớp tối (opacity 0 → 255).
- * Highlight Buttons: nút nằm trên lớp tối; nút còn xám (chưa đủ tiền / đã dùng) bị tô tối bằng màu,
- * chỉ nút màu đầy (bấm được) giữ sáng.
+ * Highlight Buttons: nút nằm trên lớp tối; nút chưa đủ tiền bị tô tối bằng màu, chỉ nút đủ tiền giữ sáng.
  */
 @ccclass('TutorialDim')
 @menu('Gameplay/TutorialDim')
@@ -20,8 +19,8 @@ export class TutorialDim extends Component {
     @property({ type: [UIOpacity], tooltip: 'Chữ đi kèm (ví dụ TAP TO UPGRADE): mờ vào / ra cùng lớp tối' })
     texts: UIOpacity[] = [];
 
-    @property({ type: [ButtonGrayFill], tooltip: 'Nút nằm trên lớp tối: nút còn xám bị tô tối như nền, chỉ nút màu đầy giữ sáng' })
-    highlightButtons: ButtonGrayFill[] = [];
+    @property({ type: [ShopButton], tooltip: 'Nút nằm trên lớp tối: nút chưa đủ tiền bị tô tối như nền, chỉ nút đủ tiền giữ sáng' })
+    highlightButtons: ShopButton[] = [];
 
     @property({ min: 0, max: 255, tooltip: 'Độ tối khi hiện (0..255)' })
     dimOpacity = 150;
@@ -85,8 +84,8 @@ export class TutorialDim extends Component {
         const f = 1 - (this.dimOpacity / 255) * this._k;
         for (const b of this.highlightButtons) {
             if (!b) continue;
-            const dark = b.progress < 1;
-            // Lấy lại mỗi frame: ButtonGrayFill tạo thêm bản xám lúc chạy
+            const dark = !b.ready;
+            // Lấy lại mỗi frame: nút đổi icon / nền lúc chạy
             for (const r of b.node.getComponentsInChildren(UIRenderer)) {
                 let base = this._tinted.get(r);
                 if (!dark) {

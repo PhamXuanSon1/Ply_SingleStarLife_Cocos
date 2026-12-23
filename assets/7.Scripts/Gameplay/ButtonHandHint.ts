@@ -1,17 +1,17 @@
 import { _decorator, Component, Node, Sprite, SpriteFrame, Vec3 } from 'cc';
-import { ButtonManager } from './ButtonManager';
+import { UpgradeShop } from './UpgradeShop';
 const { ccclass, property, menu } = _decorator;
 
 /**
- * Tay hướng dẫn bấm nút nâng cấp: khi có nút đủ tiền (ButtonManager.readyButton) thì tay hiện trên nút đó và nhấp liên tục.
- * Bấm xong (nút xám) hoặc chưa nút nào đủ tiền thì tay ẩn. Nhiều nút cùng đủ thì chỉ nút bên trái nhất.
+ * Tay hướng dẫn bấm nút nâng cấp: khi có nút đủ tiền (UpgradeShop.readyButton) thì tay hiện trên nút đó và nhấp liên tục.
+ * Chưa nút nào đủ tiền thì tay ẩn. Nhiều nút cùng đủ thì chỉ nút bên trái nhất.
  * Gắn lên node cha (BtnHandHint) dưới HUD, `hand` là node con có Sprite tay (pivot ở đầu ngón tay).
  */
 @ccclass('ButtonHandHint')
 @menu('Gameplay/ButtonHandHint')
 export class ButtonHandHint extends Component {
-    @property({ type: ButtonManager, tooltip: 'Nguồn nút đủ tiền' })
-    buttons: ButtonManager | null = null;
+    @property({ type: UpgradeShop, tooltip: 'Nguồn nút đủ tiền' })
+    shop: UpgradeShop | null = null;
 
     @property({ type: Node, tooltip: 'Node tay (Sprite, pivot ở đầu ngón tay)' })
     hand: Node | null = null;
@@ -55,7 +55,7 @@ export class ButtonHandHint extends Component {
     update(dt: number): void {
         const hand = this.hand;
         if (!hand) return;
-        const target = this.buttons?.readyButton?.node || null;
+        const target = this.shop?.readyButton?.node || null;
         if (target !== this._target) {
             this._target = target;
             this._readyTime = 0;

@@ -1,0 +1,134 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "365af232-29e2-4067-b938-9b2dc9d96e16",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "365af232-29e2-4067-b938-9b2dc9d96e16@6c48a",
+      "displayName": "decor_shop_dj",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "365af232-29e2-4067-b938-9b2dc9d96e16",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "365af232-29e2-4067-b938-9b2dc9d96e16@f9941",
+      "displayName": "decor_shop_dj",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": -1,
+        "offsetY": 0.5,
+        "trimX": 0,
+        "trimY": 0,
+        "width": 282,
+        "height": 287,
+        "rawWidth": 284,
+        "rawHeight": 288,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -141,
+            -143.5,
+            0,
+            141,
+            -143.5,
+            0,
+            -141,
+            143.5,
+            0,
+            141,
+            143.5,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            0,
+            288,
+            282,
+            288,
+            0,
+            1,
+            282,
+            1
+          ],
+          "nuv": [
+            0,
+            0.003472222222222222,
+            0.9929577464788732,
+            0.003472222222222222,
+            0,
+            1,
+            0.9929577464788732,
+            1
+          ],
+          "minPos": [
+            -141,
+            -143.5,
+            0
+          ],
+          "maxPos": [
+            141,
+            143.5,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "365af232-29e2-4067-b938-9b2dc9d96e16@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "365af232-29e2-4067-b938-9b2dc9d96e16@6c48a"
+  }
+}
