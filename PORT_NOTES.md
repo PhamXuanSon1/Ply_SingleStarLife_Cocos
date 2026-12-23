@@ -53,10 +53,18 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
 
   Giá lần 2 cao hơn lần 1 của nút sau để người chơi nâng nhiều loại.
   Mic theo bộ đồ (`CharacterLook`): áo rách cầm mic tay `mic/1` → `mic/3`; skeleton `Chap3` không có mic tay (`mic/7-9` rỗng) nên dùng mic đứng
-  `20107` (đen) → `20109` (vàng), node `Character/StandMic_*`.
+  `20107` (đen) → `20109` (vàng), node `Gameplay/Character/StandMic_20107|20109` (sprite anchor đáy, vị trí (150,0), scale 0.75).
+  Mỗi mic đứng có con `CableJack` (ngay dưới đầu mic). `Cable.jackPoints` = 2 node này: jack nào đang hiện thì dây nối jack → loa,
+  không có jack nào hiện thì dây nối bone mic trên tay.
 - Bạn gái (`GirlfriendDance`): nhân vật đang rap thì `dance`, không rap thì `idle` (chuyển mượt 0.2 s). `emote/*` chỉ là tư thế mặt 0 s, không dùng.
-  Ngực nảy khi `dance` là do key deform mesh (3 timeline 9/17/10 frame), bone `chest` đứng yên; các `idle*` chỉ 1 frame nên không nảy.
-  Cả 3 bạn gái dùng chung animation này. Chưa sửa (đang chờ quyết định cách xử lý).
+  Ngực nảy do **physics constraint `chest`** của Spine 4.2 (không phải deform; các timeline không tên là translate bone và gió physics).
+  Runtime wasm không cho chỉnh physics constraint, nên tắt bằng file `.skel` riêng có mix của constraint `chest` = 0 (tóc vẫn bay).
+- `GirlfriendStyle` (trên `Girlfriend1`): `covered` chọn bản có áo che ngực, `chestBounce` bật/tắt nảy; đổi skeletonData giữ nguyên animation.
+  4 file: `Girlfriend/1/girlfriend.skel` (gốc), `girlfriend_still.skel` (gốc, không nảy), `Girlfriend/1_Covered/girlfriend_covered.skel`
+  và `girlfriend_covered_still.skel`. Bản covered dùng texture `girlfriend_covered.png` (vẽ áo xanh lên region `body` của atlas gốc, hoa văn paisley lấy từ chính áo của cô,
+  giữ chuỗi hạt, dây chuyền vàng nằm dưới áo). Mặc định: covered, không nảy. Hai file `_still` dùng chung atlas với bản cùng thư mục
+  (`userData.atlasUuid` trong `.meta`). Vì `GirlfriendStyle` giữ tham chiếu cả 4 file nên cả 2 texture (~1 MB mỗi cái) đều vào build;
+  chốt bản nào thì xoá tham chiếu `original*` hoặc `covered*` còn lại trước khi build để bớt dung lượng.
 - Được nâng 3 lần; lần bấm nút thứ 4 (nút nào cũng được) → store. Bấm món teaser → store.
   Dự phòng: nâng đủ 3 lần mà 8 s không bấm thì chạm đâu cũng ra store (`StoreRedirect.afterDoneDelay`). `timeLimit` = 0 (tắt).
 
