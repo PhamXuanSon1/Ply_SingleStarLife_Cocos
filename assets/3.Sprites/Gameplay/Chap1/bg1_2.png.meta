@@ -45,10 +45,10 @@
         "offsetY": 0,
         "trimX": 0,
         "trimY": 0,
-        "width": 1254,
-        "height": 2048,
-        "rawWidth": 1254,
-        "rawHeight": 2048,
+        "width": 878,
+        "height": 1434,
+        "rawWidth": 878,
+        "rawHeight": 1434,
         "borderTop": 0,
         "borderBottom": 0,
         "borderLeft": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -627,
-            -1024,
+            -439,
+            -717,
             0,
-            627,
-            -1024,
+            439,
+            -717,
             0,
-            -627,
-            1024,
+            -439,
+            717,
             0,
-            627,
-            1024,
+            439,
+            717,
             0
           ],
           "indexes": [
@@ -83,12 +83,12 @@
           ],
           "uv": [
             0,
-            2048,
-            1254,
-            2048,
+            1434,
+            878,
+            1434,
             0,
             0,
-            1254,
+            878,
             0
           ],
           "nuv": [
@@ -102,13 +102,13 @@
             1
           ],
           "minPos": [
-            -627,
-            -1024,
+            -439,
+            -717,
             0
           ],
           "maxPos": [
-            627,
-            1024,
+            439,
+            717,
             0
           ]
         },
@@ -128,7 +128,7 @@
   "userData": {
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
-    "hasAlpha": true,
+    "hasAlpha": false,
     "redirect": "7f1ed576-586b-4bb1-a64f-c9dc559839fd@6c48a"
   }
 }

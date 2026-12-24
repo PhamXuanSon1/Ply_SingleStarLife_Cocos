@@ -3,7 +3,7 @@
   "modules": {
     "graphics": {
       "pipeline": "custom-pipeline",
-      "custom-pipeline-post-process": true
+      "custom-pipeline-post-process": false
     },
     "configs": {
       "migrationsConfig": {
@@ -24,7 +24,7 @@
             "_value": true
           },
           "skeletal-animation": {
-            "_value": true
+            "_value": false
           },
           "3d": {
             "_value": true
@@ -39,10 +39,10 @@
             "_value": false
           },
           "rich-text": {
-            "_value": false
+            "_value": true
           },
           "mask": {
-            "_value": true
+            "_value": false
           },
           "graphics": {
             "_value": true
@@ -57,14 +57,14 @@
             "_value": true
           },
           "particle": {
-            "_value": true
+            "_value": false
           },
           "physics": {
             "_value": true,
-            "_option": "physics-ammo"
+            "_option": "physics-builtin"
           },
           "physics-ammo": {
-            "_value": true,
+            "_value": false,
             "_flags": {
               "LOAD_BULLET_MANUALLY": false
             }
@@ -79,7 +79,7 @@
             }
           },
           "physics-builtin": {
-            "_value": false
+            "_value": true
           },
           "physics-2d": {
             "_value": false,
@@ -101,13 +101,13 @@
             "_value": false
           },
           "intersection-2d": {
-            "_value": true
+            "_value": false
           },
           "primitive": {
-            "_value": true
+            "_value": false
           },
           "profiler": {
-            "_value": true
+            "_value": false
           },
           "occlusion-query": {
             "_value": false
@@ -119,7 +119,7 @@
             "_value": false
           },
           "particle-2d": {
-            "_value": true
+            "_value": false
           },
           "audio": {
             "_value": true
@@ -128,7 +128,7 @@
             "_value": false
           },
           "webview": {
-            "_value": true
+            "_value": false
           },
           "tween": {
             "_value": true
@@ -143,10 +143,10 @@
             "_value": false
           },
           "light-probe": {
-            "_value": true
+            "_value": false
           },
           "tiled-map": {
-            "_value": true
+            "_value": false
           },
           "vendor-google": {
             "_value": false
@@ -171,13 +171,13 @@
             "_value": false
           },
           "marionette": {
-            "_value": false
+            "_value": true
           },
           "procedural-animation": {
-            "_value": false
+            "_value": true
           },
           "custom-pipeline-post-process": {
-            "_value": true
+            "_value": false
           },
           "render-pipeline": {
             "_value": true,
@@ -194,8 +194,7 @@
           }
         },
         "flags": {
-          "LOAD_SPINE_MANUALLY": false,
-          "LOAD_BULLET_MANUALLY": false
+          "LOAD_SPINE_MANUALLY": false
         },
         "name": "Migrated Configuration",
         "includeModules": [
@@ -205,24 +204,16 @@
           "audio",
           "base",
           "custom-pipeline",
-          "custom-pipeline-post-process",
           "gfx-webgl",
           "gfx-webgl2",
           "graphics",
-          "intersection-2d",
-          "light-probe",
-          "mask",
-          "particle",
-          "particle-2d",
-          "physics-ammo",
-          "primitive",
-          "profiler",
-          "skeletal-animation",
+          "marionette",
+          "physics-builtin",
+          "procedural-animation",
+          "rich-text",
           "spine-4.2",
-          "tiled-map",
           "tween",
-          "ui",
-          "webview"
+          "ui"
         ],
         "noDeprecatedFeatures": {
           "value": true,
