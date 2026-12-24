@@ -9563,7 +9563,7 @@
       "__uuid__": "45f33c8a-30eb-4fd3-8ff4-faecd38df6a5",
       "__expectedType__": "sp.SkeletonData"
     },
-    "defaultSkin": "",
+    "defaultSkin": "default",
     "defaultAnimation": "",
     "_premultipliedAlpha": false,
     "_timeScale": 1,
