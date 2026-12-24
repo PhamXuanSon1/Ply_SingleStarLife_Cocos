@@ -46,13 +46,14 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
 
   | Nút | Lần 1 | Lần 2 | Món teaser (bấm = store) |
   |---|---|---|---|
-  | Outfit | $5K: vest hồng cao bồi (Spine `Chap3` `clothes/9 hat/9 jewelry/9`) | $60K: áo da đen (`clothes/7 hat/7 jewelry/7`, ẩn slot `glasses` cho giống ảnh game) | $150K `icon_30108` |
+  | Outfit | $5K: cao bồi áo đỏ (Spine `Chap2` `clothes/5 hat/6 jewelry/6`, ẩn `glasses`; icon `icon_30105`) | $60K: áo da đen (`Chap3` `clothes/7 hat/7 jewelry/7`, ẩn slot `glasses` cho giống ảnh game) | $150K `icon_30109` (bộ hồng, chỉ icon) |
   | Mic/loa | $20K: máy hát vàng + mic vàng | $80K: loa party `20309` | $200K `icon_20208` |
   | Map | $50K: biệt thự `10108`, nền `10308`, hồ bơi `10408`, bạn gái 1 cổ vũ | $120K: `10109`/`10309`/`10409` | $300K `icon_10409` |
   | Supercar | $100K: `10209` | – | $250K `icon_10208` |
 
   Giá lần 2 cao hơn lần 1 của nút sau để người chơi nâng nhiều loại.
-  Mic theo bộ đồ (`CharacterLook`): áo rách cầm mic tay `mic/1` → `mic/3`; skeleton `Chap3` không có mic tay (`mic/7-9` rỗng) nên dùng mic đứng
+  Bộ vest hồng cao bồi (`Chap3` `clothes/9`) bị gắn cờ nudity nên chỉ còn là icon teaser. `jewelry/6` gồm chuỗi ngọc trai (region tên `jewelry/ring-3`), khuyên tai, đồng hồ.
+  Mic theo bộ đồ (`CharacterLook`): áo rách cầm mic tay `mic/1` → `mic/3`; cao bồi `mic/5` (đen) → `mic/6` (vàng vuông); skeleton `Chap3` không có mic tay (`mic/7-9` rỗng) nên dùng mic đứng
   `20107` (đen) → `20109` (vàng), node `Gameplay/Character/StandMic_20107|20109` (sprite anchor đáy, vị trí (150,0), scale 0.75).
   Mỗi mic đứng có con `CableJack` (ngay dưới đầu mic). `Cable.jackPoints` = 2 node này: jack nào đang hiện thì dây nối jack → loa,
   không có jack nào hiện thì dây nối bone mic trên tay.
