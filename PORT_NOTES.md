@@ -52,6 +52,11 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
   | Supercar | $100K: `10209` | – | $250K `icon_10208` |
 
   Giá lần 2 cao hơn lần 1 của nút sau để người chơi nâng nhiều loại.
+  Animation nhân vật bị gắn cờ vì lắc hông: cả 3 file `Character/Chap1|2|3/*.skel` đã sửa trực tiếp keyframe (mọi animation):
+  `body` và `hip` không còn dịch ngang (giữ ở setup pose, nên chuyển animation cũng không trượt), `hip` không xoay,
+  nhún lên xuống của `body`/`hip` còn 40 % quanh mức trung bình của từng animation. Tay, đầu, thân trên, chân giữ nguyên.
+  Tay tự do (IK `handF`, target `bone4`) không còn hạ xuống đáy quần: keyframe `bone4` thấp hơn 120 đơn vị trên hông
+  được đẩy lên (cổ tay luôn ngang bụng trở lên, đo trong preview: thấp nhất 84–120 trên hông, trước đó tới −3).
   Bộ vest hồng cao bồi (`Chap3` `clothes/9`) bị gắn cờ nudity nên chỉ còn là icon teaser. `jewelry/6` gồm chuỗi ngọc trai (region tên `jewelry/ring-3`), khuyên tai, đồng hồ.
   Mic theo bộ đồ (`CharacterLook`): áo rách cầm mic tay `mic/1` → `mic/3`; cao bồi `mic/5` (đen) → `mic/6` (vàng vuông); skeleton `Chap3` không có mic tay (`mic/7-9` rỗng) nên dùng mic đứng
   `20107` (đen) → `20109` (vàng), node `Gameplay/Character/StandMic_20107|20109` (sprite anchor đáy, vị trí (150,0), scale 0.75).
