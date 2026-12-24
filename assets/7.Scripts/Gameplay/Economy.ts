@@ -8,18 +8,18 @@ export function formatCash(n: number): string {
     return Math.floor(Math.max(0, n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
-/** Giá ngắn trên nút: 5000 → "5K", 1500000 → "1.5M". */
+/** Số tiền ngắn: 950.7 → "950", 5000 → "5K", 1500000 → "1.5M". */
 export function formatShort(n: number): string {
     const units = ['', 'K', 'M', 'B'];
     let k = 0;
     while (n >= 1000 && k < units.length - 1) { n /= 1000; k++; }
-    return (Math.floor(n * 10) / 10).toString() + units[k];
+    return (k > 0 ? Math.floor(n * 10) / 10 : Math.floor(Math.max(0, n))).toString() + units[k];
 }
 
 /**
  * Tiền trên HUD. Giữ chạm (MoneyBurstFx.isHolding) thì tiền chảy theo holdPerSec, mỗi lần chạm cộng thêm tapCash,
  * không chạm thì chảy chậm theo idlePerSec. Mọi khoản nhân với incomeMultiplier (UpgradeShop đặt theo số lần nâng cấp).
- * Chữ chạy mượt về số thật, dạng "$5,240".
+ * Có goal (UpgradeShop đặt theo mốc) thì tiền dừng ở goal. Chữ chạy mượt về số thật, dạng "$5,240", bật Short Format thì "$5.2K".
  */
 @ccclass('Economy')
 @menu('Gameplay/Economy')
@@ -35,6 +35,9 @@ export class Economy extends Component {
 
     @property({ tooltip: 'Chữ đứng trước số tiền' })
     cashPrefix = '$';
+
+    @property({ tooltip: 'Chữ số tiền dạng ngắn "$5.2K" thay cho "$5,240"' })
+    shortFormat = true;
 
     @property({ tooltip: 'Tiền lúc bắt đầu' })
     startCash = 0;
@@ -81,6 +84,12 @@ export class Economy extends Component {
     /** Hệ số thu nhập, UpgradeShop đặt theo số lần nâng cấp. */
     incomeMultiplier = 1;
 
+    /** Đích của thanh tiền, tiền không vượt quá. 0 = không giới hạn. */
+    goal = 0;
+
+    /** Dừng thu nhập (lúc popup chọn thẻ hiện). */
+    paused = false;
+
     private _cash = 0;
     private _shown = 0;
     private _text = '';
@@ -89,6 +98,10 @@ export class Economy extends Component {
     private _labelScale = new Vec3(1, 1, 1);
 
     get cash(): number { return this._cash; }
+    /** Số tiền đang hiện trên chữ và thanh (đuổi theo số thật). */
+    get shown(): number { return this._shown; }
+    /** Đã đủ goal và chữ cũng đã chạy tới nơi. */
+    get full(): boolean { return this.goal > 0 && this._shown >= this.goal; }
 
     protected onLoad(): void {
         this._cash = this._shown = this.startCash;
@@ -106,13 +119,13 @@ export class Economy extends Component {
     }
 
     private _onPress = (): void => {
-        this._cash += this.tapCash * this.incomeMultiplier;
+        this._earn(this.tapCash);
     };
 
     protected update(dt: number): void {
         if (this.waitFirstTouch && (!pc || pc.first)) return;
         const holding = !!this.moneyFx && this.moneyFx.isHolding;
-        this._cash += (holding ? this.holdPerSec : this.idlePerSec) * this.incomeMultiplier * dt;
+        this._earn((holding ? this.holdPerSec : this.idlePerSec) * dt);
 
         const k = this.countSmoothTime > 0 ? 1 - Math.exp(-dt / this.countSmoothTime) : 1;
         this._shown += (this._cash - this._shown) * k;
@@ -130,16 +143,20 @@ export class Economy extends Component {
         }
     }
 
-    /** Trừ tiền nếu đủ, hiện "-N". Trả về false nếu không đủ tiền. */
-    trySpend(amount: number): boolean {
-        if (amount < 0 || this._cash < amount) return false;
-        this._cash -= amount;
+    /** Trừ tiền, hiện "-N". */
+    spend(amount: number): void {
+        this._cash = Math.max(0, this._cash - amount);
         if (this.cashLabel) this._burst(this.cashLabel, '-' + this.cashPrefix + formatShort(amount));
-        return true;
+    }
+
+    private _earn(amount: number): void {
+        if (this.paused) return;
+        this._cash += amount * this.incomeMultiplier;
+        if (this.goal > 0) this._cash = Math.min(this._cash, this.goal);
     }
 
     private _render(force: boolean): void {
-        const c = this.cashPrefix + formatCash(this._shown);
+        const c = this.cashPrefix + (this.shortFormat ? formatShort(this._shown) : formatCash(this._shown));
         if (this.cashLabel && (force || c !== this._text)) {
             this._text = c;
             this.cashLabel.string = c;

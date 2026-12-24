@@ -18,8 +18,8 @@ const DURATION = 1.25;
 
 /**
  * Level của một property trong Gameplay (House, Bike, Speaker, GirlFriend…): mỗi node con có Sprite hoặc Spine là một level.
- * Level 0 = tắt hết (chưa mở), level 1 = ảnh con đầu tiên, level tối đa = số ảnh con.
- * Lên level chạy FX đổi ảnh của game gốc: co dãn, nháy trắng, mờ đi, đổi ảnh, hiện lại (1.25s, neo mép dưới ảnh).
+ * Level 0 = tắt hết (chưa mở), level 1 = ảnh con đầu tiên, level tối đa = số ảnh con. Thẻ lựa chọn đổi thẳng sang level bất kỳ.
+ * Đổi level chạy FX đổi ảnh của game gốc: co dãn, nháy trắng, mờ đi, đổi ảnh, hiện lại (1.25s, neo mép dưới ảnh).
  */
 @ccclass('PropertyLevel')
 @menu('Gameplay/PropertyLevel')
@@ -51,7 +51,6 @@ export class PropertyLevel extends UpgradeLevel {
     private _baseScale = new Map<Node, Vec3>();
 
     get level(): number { return this._level; }
-    get maxLevel(): number { return this._images().length; }
 
     onLoad(): void {
         this._images().forEach(n => {
@@ -62,17 +61,9 @@ export class PropertyLevel extends UpgradeLevel {
         this._show(this._level);
     }
 
-    levelUp(): boolean {
-        return this._goTo(this._level + 1);
-    }
-
-    levelUpMax(): boolean {
-        return this._goTo(this.maxLevel);
-    }
-
     /** Đổi thẳng từ ảnh hiện tại sang ảnh của level `target` (1 lần FX). */
-    private _goTo(target: number): boolean {
-        if (target <= this._level || target > this.maxLevel) return false;
+    setLevel(target: number): boolean {
+        if (target === this._level || target < 1 || target > this._images().length) return false;
         const images = this._images();
         if (this._fxTime >= 0) this._finishFx();
         const from = this._level > 0 ? images[this._level - 1] : null;

@@ -6,7 +6,7 @@ const { ccclass, property, menu } = _decorator;
 export enum LookTrack { Outfit, Mic }
 Enum(LookTrack);
 
-/** Nối một đường ngoại hình của CharacterLook (bộ đồ hoặc mic) vào nút nâng cấp như một UpgradeLevel. */
+/** Nối một đường ngoại hình của CharacterLook (bộ đồ hoặc mic) vào thẻ lựa chọn như một UpgradeLevel. Level 0 = lúc đầu. */
 @ccclass('LookLevel')
 @menu('Gameplay/LookLevel')
 export class LookLevel extends UpgradeLevel {
@@ -21,14 +21,8 @@ export class LookLevel extends UpgradeLevel {
         return this.track === LookTrack.Outfit ? this.look.outfitLevel : this.look.micLevel;
     }
 
-    get maxLevel(): number {
-        if (!this.look) return 0;
-        return this.track === LookTrack.Outfit ? this.look.outfits.length - 1 : this.look.micLevels - 1;
-    }
-
-    levelUp(): boolean {
-        if (!this.look || this.remaining <= 0) return false;
-        const next = this.level + 1;
-        return this.track === LookTrack.Outfit ? this.look.setOutfit(next) : this.look.setMic(next);
+    setLevel(target: number): boolean {
+        if (!this.look) return false;
+        return this.track === LookTrack.Outfit ? this.look.setOutfit(target) : this.look.setMic(target);
     }
 }
