@@ -32,6 +32,7 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
 
 - Bắt đầu: garage cũ, Rabbit áo rách (`Chap1` skin `clothes/1 hat/1 jewelry/0 mic/1`), máy hát rỉ (`speaker_1`), xe máy rỉ (`bike1_0`), lò nướng (`backyard_1`).
 - Tut giữa màn hình: "TAP FAST!" + "EARN $10K IN 10s!" + tay nhấp (`TapCoach`, `HandTap`). Đang chơi mà chạm < 3.5 lần/s trong 1.3 s thì nhắc lại TAP FAST!.
+- Pill mục tiêu trên HUD: `UI/icon_target.png` (hồng tâm + mũi tên, tự vẽ theo nét của game) + "$10K".
 - `Manager/FrenzyGame` giữ luật chơi (chỉnh trong Inspector): đồng hồ 10 s chạy từ lần chạm đầu, mục tiêu $10K.
   - `TapMeter` đo số lần chạm / giây (2 = chậm, 8 = nhanh hết cỡ). `Economy`: $30 mỗi lần chạm, nhân tới x3 khi chạm nhanh.
   - Mỗi lần chạm nạp 5 % thanh Frenzy, thanh tụt 5 %/s. Đầy → Frenzy 4 s (không dài hơn thời gian còn lại): nhân vật tự rap ($400/s),
