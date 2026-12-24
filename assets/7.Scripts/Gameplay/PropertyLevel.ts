@@ -30,6 +30,9 @@ export class PropertyLevel extends UpgradeLevel {
     @property({ tooltip: 'Chạy FX đổi ảnh khi lên level' })
     playFx = true;
 
+    @property({ min: 0.1, tooltip: 'Tốc độ FX đổi ảnh (1 = 1.25 giây như game gốc)' })
+    fxSpeed = 1;
+
     @property({ tooltip: 'Bật ảnh mới đè lên ảnh cũ (ảnh sau phải nằm dưới trong Hierarchy), 1 frame sau mới tắt ảnh cũ. Không chạy FX. Dùng cho nền Bg' })
     overlayNext = false;
 
@@ -98,7 +101,7 @@ export class PropertyLevel extends UpgradeLevel {
 
     update(dt: number): void {
         if (this._fxTime < 0) return;
-        this._fxTime += dt;
+        this._fxTime += dt * this.fxSpeed;
         if (this._fxTime >= DURATION) { this._finishFx(); return; }
         this._apply(this._fxTime);
     }

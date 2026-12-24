@@ -28,40 +28,32 @@ Không port: logo thanh toán/SDK (Apple Pay, Google Pay, Coda, Stripe, Webshop,
 ảnh từng mảnh Spine (đã có trong atlas), PSD, ảnh marketing.
 AnimatorController không chuyển (không có YAML nguồn); clip phát bằng `cc.Animation`. Clip `PopUp_popup` mất 1 đường alpha của CanvasGroup (không giải được path).
 
-## Gameplay của playable (theo kịch bản, khác game gốc)
+## Gameplay của playable (Ply5: TAP FAST / Frenzy, khác game gốc)
 
 - Bắt đầu: garage cũ, Rabbit áo rách (`Chap1` skin `clothes/1 hat/1 jewelry/0 mic/1`), máy hát rỉ (`speaker_1`), xe máy rỉ (`bike1_0`), lò nướng (`backyard_1`).
-  Ẩn logo (UI tên), thanh menu dưới (`BotBG` đã xoá), nút Install dọc (bị 4 nút che), chữ "Tap to play".
-- Nhãn `Lv.N <danh hiệu>` (`LevelTag`, RichText): số level giả theo `levels` (scene: `1 / 5 / 15 / 60`), danh hiệu Poor Rabbit → Street Rapper → Rising Star → Superstar.
-  `Lv.N` vàng, danh hiệu trắng, viền đen. `followHead` bật: bám vị trí bone `head` (không xoay theo), thêm `horizontalOnly` thì chỉ bám ngang, giữ độ cao trong scene;
-  tắt: đứng yên ở vị trí trong scene (scene hiện tắt).
-- Tut "HOLD TO RAP" + tay giữ trên nhân vật. Giữ: 1500$/s, mỗi lần chạm +300$, không chạm 120$/s (đã +20%); tiền bay 38.4 tờ/s khi giữ, 5 tờ mỗi lần chạm; nhân hệ số `[1, 2.5, 6, 10]` theo số lần đã nâng (`Economy`, `UpgradeShop`).
-  Đo trong preview: $5K sau ~4 s giữ, $20K sau ~6.5 s nữa, $50K sau ~7 s nữa.
-- 4 nút = 4 instance của prefab `5.Prefabs/Gameplay/UpgradeButton` (`ShopButton`), mỗi lần mua nút đổi sang món kế, giá cao hơn.
-  Mỗi nút một nền màu (Outfit `btn_purple`, Mic `btn_green`, Map `btn_yellow`, Car `btn_blue`); chưa đủ tiền thì nền + hình xám bằng
-  `Sprite.grayscale` (không cần ảnh xám). Hình món tự co vừa `IconBox` (giữ tỉ lệ), chỉnh từng tier bằng `iconScale`/`iconOffset`;
-  xem trong editor bằng `previewTier` / `previewLocked`. Hình dùng sprite vật đã có trong scene (biệt thự, loa, hồ bơi, xe) để khỏi
-  thêm icon vào build; chỉ bộ đồ và 2 món teaser không có vật trong scene nên vẫn dùng icon `Icons/Product`.
-  Instance chỉnh qua Inspector (override); tham chiếu từ scene vào nút (UpgradeShop.buttons, TutorialDim) phải gán bằng editor.
+- Tut giữa màn hình: "TAP FAST!" + "EARN $10K IN 10s!" + tay nhấp (`TapCoach`, `HandTap`). Đang chơi mà chạm < 3.5 lần/s trong 1.3 s thì nhắc lại TAP FAST!.
+- `Manager/FrenzyGame` giữ luật chơi (chỉnh trong Inspector): đồng hồ 10 s chạy từ lần chạm đầu, mục tiêu $10K.
+  - `TapMeter` đo số lần chạm / giây (2 = chậm, 8 = nhanh hết cỡ). `Economy`: $30 mỗi lần chạm, nhân tới x3 khi chạm nhanh.
+  - Mỗi lần chạm nạp 5 % thanh Frenzy, thanh tụt 5 %/s. Đầy → Frenzy 4 s (không dài hơn thời gian còn lại): nhân vật tự rap ($400/s),
+    mọi thu nhập x5, lửa viền màn hình (`FireBorder.effect`, vẽ trong shader), pop up INCOME x5 + đếm ngược (`FrenzyFx`).
+  - Hết Frenzy đủ $10K → thắng; chưa đủ thì chạm tiếp, hết giờ → thua.
+  - Đo trong preview: 5 lần/s → ~$15K (thắng); 3.6 lần/s → ~$7.6K (thua sát nút); 2.5 lần/s → không đầy thanh.
+- Thắng (`WinSequence`, `UpgradeAll`): nâng cùng lúc xe máy đỏ `bike1_3`, biệt thự `10108` + nền `10308` + hồ bơi `10408`, loa `20309`,
+  bộ cao bồi áo đỏ (`Chap2` `clothes/5 hat/6 jewelry/6 mic/6`, ẩn `glasses`); nhân vật ăn mừng (`idle-happy`), mưa tiền, "YOU'RE ON FIRE!";
+  2.6 s sau `ui.onWin()` hiện popup "Your fan loves you!" (`icon_girlfriend`), 2 nút Become Lovers / I am Single!, tay chạy qua lại giữa 2 nút.
+  `icon_heart_broken.png` cắt từ `icon_heart.png`.
+- Thua (`LoseSequence`): nhân vật buồn, "SO CLOSE!" + số tiền thiếu; 1.8 s sau `ui.onLose()` hiện TRY AGAIN. Cảnh giữ nguyên.
+- `UI.win` / `UI.fail` = `HUD/WinPopup` / `HUD/RetryPopup` (thay Endcard của base). Từ lúc popup hiện, chạm đâu cũng ra store, kể cả TRY AGAIN.
+- Đã bỏ khỏi nhánh này: 4 nút nâng cấp và cửa hàng, các đời nâng cấp khác (xem Ply1–Ply4), mic đứng, bộ đồ `Chap3`.
 
-  | Nút | Lần 1 | Lần 2 | Món teaser (bấm = store) |
-  |---|---|---|---|
-  | Outfit | $5K: cao bồi áo đỏ (Spine `Chap2` `clothes/5 hat/6 jewelry/6`, ẩn `glasses`; icon `icon_30105`) | $60K: áo da đen (`Chap3` `clothes/7 hat/7 jewelry/7`, ẩn slot `glasses` cho giống ảnh game) | $150K `icon_30109` (bộ hồng, chỉ icon) |
-  | Mic/loa | $20K: máy hát vàng + mic vàng | $80K: loa party `20309` | $200K `icon_20208` |
-  | Map | $50K: biệt thự `10108`, nền `10308`, hồ bơi `10408`, bạn gái 1 cổ vũ | $120K: `10109`/`10309`/`10409` | $300K `icon_10409` |
-  | Supercar | $100K: `10209` | – | $250K `icon_10208` |
+### Ghi chú nhân vật / bạn gái
 
-  Giá lần 2 cao hơn lần 1 của nút sau để người chơi nâng nhiều loại.
-  Animation nhân vật bị gắn cờ vì lắc hông: cả 3 file `Character/Chap1|2|3/*.skel` đã sửa trực tiếp keyframe (mọi animation):
+- Animation nhân vật bị gắn cờ vì lắc hông: cả 3 file `Character/Chap1|2|3/*.skel` đã sửa trực tiếp keyframe (mọi animation):
   `body` và `hip` không còn dịch ngang (giữ ở setup pose, nên chuyển animation cũng không trượt), `hip` không xoay,
   nhún lên xuống của `body`/`hip` còn 40 % quanh mức trung bình của từng animation. Tay, đầu, thân trên, chân giữ nguyên.
   Tay tự do (IK `handF`, target `bone4`) không còn hạ xuống đáy quần: keyframe `bone4` thấp hơn 120 đơn vị trên hông
   được đẩy lên (cổ tay luôn ngang bụng trở lên, đo trong preview: thấp nhất 84–120 trên hông, trước đó tới −3).
-  Bộ vest hồng cao bồi (`Chap3` `clothes/9`) bị gắn cờ nudity nên chỉ còn là icon teaser. `jewelry/6` gồm chuỗi ngọc trai (region tên `jewelry/ring-3`), khuyên tai, đồng hồ.
-  Mic theo bộ đồ (`CharacterLook`): áo rách cầm mic tay `mic/1` → `mic/3`; cao bồi `mic/5` (đen) → `mic/6` (vàng vuông); skeleton `Chap3` không có mic tay (`mic/7-9` rỗng) nên dùng mic đứng
-  `20107` (đen) → `20109` (vàng), node `Gameplay/Character/StandMic_20107|20109` (sprite anchor đáy, vị trí (150,0), scale 0.75).
-  Mỗi mic đứng có con `CableJack` (ngay dưới đầu mic). `Cable.jackPoints` = 2 node này: jack nào đang hiện thì dây nối jack → loa,
-  không có jack nào hiện thì dây nối bone mic trên tay.
+  Bộ vest hồng cao bồi (`Chap3` `clothes/9`) bị gắn cờ nudity. `jewelry/6` gồm chuỗi ngọc trai (region tên `jewelry/ring-3`), khuyên tai, đồng hồ.
 - Bạn gái (`GirlfriendDance`): nhân vật đang rap thì `dance`, không rap thì `idle` (chuyển mượt 0.2 s). `emote/*` chỉ là tư thế mặt 0 s, không dùng.
   Ngực nảy do **physics constraint `chest`** của Spine 4.2 (không phải deform; các timeline không tên là translate bone và gió physics).
   Runtime wasm không cho chỉnh physics constraint, nên tắt bằng file `.skel` riêng có mix của constraint `chest` = 0 (tóc vẫn bay).
@@ -71,10 +63,7 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
   giữ chuỗi hạt, dây chuyền vàng nằm dưới áo). Mặc định: covered, không nảy. Hai file `_still` dùng chung atlas với bản cùng thư mục
   (`userData.atlasUuid` trong `.meta`). Vì `GirlfriendStyle` giữ tham chiếu cả 4 file nên cả 2 texture (~1 MB mỗi cái) đều vào build;
   chốt bản nào thì xoá tham chiếu `original*` hoặc `covered*` còn lại trước khi build để bớt dung lượng.
-- Được nâng 3 lần; lần bấm nút thứ 4 (nút nào cũng được) → store. Bấm món teaser → store.
-  Dự phòng: nâng đủ 3 lần mà 8 s không bấm thì chạm đâu cũng ra store (`StoreRedirect.afterDoneDelay`). `timeLimit` = 0 (tắt).
 
 ## Việc còn mở
 
-- Dung lượng: riêng ảnh/âm thanh scene tham chiếu trực tiếp ~11 MB + 3 atlas Spine ~4.9 MB (trước khi builder nén).
-  Nền chapter 3 (`10308/10309`, 1254×2048) là file nặng nhất. Kiểm tra bằng Playable Size Inspector trước khi build cho mạng giới hạn 5 MB.
+- Dung lượng: nền `10308` (1254×2048, ~1.9 MB trước khi nén) là file nặng nhất. Kiểm tra bằng Playable Size Inspector trước khi build cho mạng giới hạn 5 MB.

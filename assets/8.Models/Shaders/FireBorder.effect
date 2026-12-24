@@ -1,0 +1,115 @@
+// Lửa hoạt hình quanh viền màn hình, tính hoàn toàn trong shader (không texture).
+// Dùng toạ độ clip nên luôn bám đúng mép màn hình, mọi tỉ lệ; node Sprite chỉ cần phủ kín màn hình.
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: fire-vs:vert
+      frag: fire-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        intensity: { value: 1.0, editor: { slide: true, range: [0, 1], step: 0.01 } }
+        thickness: { value: 0.05, editor: { slide: true, range: [0, 0.4], step: 0.005, tooltip: 'Bề dày lửa hai bên, theo chiều cao màn hình' } }
+        bottomScale: { value: 2.4, editor: { tooltip: 'Lửa mép dưới cao gấp mấy lần hai bên' } }
+        topScale: { value: 0.6, editor: { tooltip: 'Lửa mép trên dày gấp mấy lần hai bên' } }
+        speed: { value: 0.75, editor: { tooltip: 'Tốc độ lửa bốc lên' } }
+}%
+
+CCProgram fire-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+
+  out vec4 v_color;
+  out vec2 v_screen;
+
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    pos = cc_matViewProj * pos;
+    v_color = a_color;
+    v_screen = pos.xy / pos.w * 0.5 + 0.5;
+    return pos;
+  }
+}%
+
+CCProgram fire-fs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+
+  in vec4 v_color;
+  in vec2 v_screen;
+
+  uniform Constant {
+    float intensity;
+    float thickness;
+    float bottomScale;
+    float topScale;
+    float speed;
+  };
+
+  float hash (vec2 p) {
+    p = fract(p * vec2(123.34, 345.45));
+    p += dot(p, p + 34.345);
+    return fract(p.x * p.y);
+  }
+
+  float noise (vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+               mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+
+  vec4 frag () {
+    float aspect = cc_screenSize.x / cc_screenSize.y;
+    vec2 q = vec2(v_screen.x * aspect, v_screen.y);
+
+    // 1 ở sát mép, 0 ở hết bề dày lửa, âm khi vào trong
+    float size = thickness * (0.35 + 0.65 * intensity);
+    float side = 1.0 - min(q.x, aspect - q.x) / size;
+    float bottom = 1.0 - q.y / (size * bottomScale);
+    float top = 1.0 - (1.0 - q.y) / (size * topScale);
+    float edge = max(max(side, bottom), top);
+    if (edge < -1.0) discard;
+
+    // Nhiễu trôi lên trên, kéo dài theo chiều dọc thành lưỡi lửa
+    float t = mod(cc_time.x, 100.0) * speed;
+    vec2 p = vec2(q.x * 24.0, q.y * 11.0 - t * 8.0);
+    p.x += (noise(vec2(q.x * 11.0, q.y * 13.0 - t * 5.0)) - 0.5) * 1.6;
+    float n = noise(p) * 0.65 + noise(p * 2.1 + 7.3) * 0.35;
+
+    float f = edge + (n - 0.5) * 1.7;
+    f -= (1.0 - intensity) * 1.4;
+
+    // 4 dải màu phẳng kiểu hoạt hình, mép mềm nhẹ
+    vec3 col = vec3(0.80, 0.08, 0.02);
+    col = mix(col, vec3(1.00, 0.36, 0.03), smoothstep(0.32, 0.37, f));
+    col = mix(col, vec3(1.00, 0.70, 0.08), smoothstep(0.72, 0.77, f));
+    col = mix(col, vec3(1.00, 0.94, 0.55), smoothstep(1.18, 1.25, f));
+    float flame = smoothstep(0.02, 0.07, f);
+
+    // Quầng nóng mềm phía trong lưỡi lửa
+    float glow = smoothstep(-1.0, 0.6, edge) * 0.45 * intensity;
+    vec3 rgb = mix(vec3(1.0, 0.30, 0.04), col, flame);
+    float a = max(glow, flame);
+    return vec4(rgb, a * v_color.a);
+  }
+}%

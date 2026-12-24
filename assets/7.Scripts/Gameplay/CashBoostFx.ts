@@ -1,16 +1,16 @@
 import { _decorator, Component, Node, Vec3 } from 'cc';
-import { MoneyBurstFx } from './MoneyBurstFx';
+import { TapMeter } from './TapMeter';
 const { ccclass, property, menu } = _decorator;
 
 /**
- * Số tiền trên HUD phóng to lên trong lúc đang giữ chạm (tiền tăng nhanh), thả tay thì về cỡ cũ. Vào / ra mượt trong fadeTime.
+ * Số tiền trên HUD phóng to lên trong lúc đang rap (tiền tăng nhanh), ngừng thì về cỡ cũ. Vào / ra mượt trong fadeTime.
  * Gắn lên CashHud; growTarget là node bọc chữ số (ValueBoost), tách khỏi nhịp nảy chữ của Economy.
  */
 @ccclass('CashBoostFx')
 @menu('Gameplay/CashBoostFx')
 export class CashBoostFx extends Component {
-    @property({ type: MoneyBurstFx, tooltip: 'Nguồn trạng thái giữ chạm' })
-    moneyFx: MoneyBurstFx | null = null;
+    @property({ type: TapMeter, tooltip: 'Nguồn trạng thái rap' })
+    meter: TapMeter | null = null;
 
     @property({ min: 0.01, tooltip: 'Thời gian chuyển vào / ra trạng thái boost (giây)' })
     fadeTime = 0.2;
@@ -29,7 +29,7 @@ export class CashBoostFx extends Component {
     }
 
     update(dt: number): void {
-        const target = this.moneyFx?.isHolding ? 1 : 0;
+        const target = this.meter?.isRapping ? 1 : 0;
         if (target === this._k) return;
         const step = dt / this.fadeTime;
         this._k = target > this._k ? Math.min(1, this._k + step) : Math.max(0, this._k - step);

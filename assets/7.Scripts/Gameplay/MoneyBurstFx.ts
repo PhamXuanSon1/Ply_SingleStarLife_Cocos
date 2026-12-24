@@ -14,7 +14,8 @@ interface Bill {
 }
 
 /**
- * Giữ chạm màn hình → tiền giấy phụt lên tại điểm chạm, toả hình nón rồi rơi chậm (port CashFx của Star Life).
+ * Mỗi lần chạm màn hình → một nắm tiền giấy phụt lên tại điểm chạm, toả hình nón rồi rơi chậm (port CashFx của Star Life).
+ * streaming = true (Frenzy): tiền phụt liên tục từ Stream Point, không cần chạm.
  * Thông số mặc định lấy từ ParticleSystem "Idle_Click/CashFx" của game gốc, đơn vị Unity (world unit, giây).
  * Đặt node này dưới UI/Canvas3D/Scene, sau Gameplay để tiền vẽ đè lên nhân vật.
  */
@@ -33,11 +34,14 @@ export class MoneyBurstFx extends Component {
     @property({ tooltip: 'Orthographic size camera của game gốc (Unity). 1 unit Unity = camera.orthoHeight / giá trị này' })
     unityOrthoSize = 9.5;
 
-    @property({ tooltip: 'Số tờ mỗi giây khi đang giữ chạm (emission rate)' })
-    rate = 32;
+    @property({ tooltip: 'Số tờ phụt mỗi lần chạm' })
+    burstOnTouch = 5;
 
-    @property({ tooltip: 'Số tờ phụt ngay lúc vừa chạm (game gốc: 0)' })
-    burstOnTouch = 0;
+    @property({ tooltip: 'Số tờ mỗi giây khi phụt liên tục (Frenzy)' })
+    streamRate = 32;
+
+    @property({ type: Node, tooltip: 'Điểm phụt liên tục (Frenzy)' })
+    streamPoint: Node | null = null;
 
     @property({ tooltip: 'Thời gian sống ngắn nhất (s)' })
     lifeMin = 1;
@@ -72,63 +76,39 @@ export class MoneyBurstFx extends Component {
     @property({ tooltip: 'Từ phần trăm tuổi này tờ tiền bắt đầu thu nhỏ về 0 (0–1)' })
     shrinkStart = 0.91;
 
-    private _holding = false;
-    /** Chạm bắt đầu trong touchArea và chưa thả tay. */
-    private _pressed = false;
     private _emitPos = new Vec3();
+    private _pressPos = new Vec3();
     private _acc = 0;
     private _live: Bill[] = [];
     private _free: Bill[] = [];
     private _tmp = new Vec3();
 
-    /** Gọi mỗi lần chạm xuống trong touchArea (Economy cộng tiền mỗi lần chạm). */
+    /** Gọi mỗi lần chạm xuống trong touchArea (TapMeter dùng). */
     onPress: (() => void) | null = null;
+    /** Khoá chạm (hết giờ, đang hiện kết quả). Tờ đang bay vẫn bay tiếp. */
+    inputLocked = false;
+    /** Phụt tiền liên tục từ streamPoint. */
+    streaming = false;
 
-    /** Đang giữ chạm (đang phụt tiền). */
-    get isHolding(): boolean {
-        return this._holding;
-    }
-
-    private _locked = false;
-    /** Khoá chạm màn hình (ví dụ lúc hướng dẫn bấm nút): không phụt tiền, đang giữ thì dừng ngay. Tờ đang bay vẫn bay tiếp. */
-    get inputLocked(): boolean { return this._locked; }
-    set inputLocked(v: boolean) {
-        this._locked = v;
-        if (v) this.onTouchEnd();
-    }
+    /** Điểm chạm gần nhất, toạ độ local của node này. */
+    get pressPosition(): Readonly<Vec3> { return this._pressPos; }
 
     protected start(): void {
         pc.bindingStart = (e?: EventTouch) => this.onTouchStart(e);
-        pc.bindingMove = (e?: EventTouch) => this.onTouchMove(e);
-        pc.bindingEnd = () => this.onTouchEnd();
     }
 
     onTouchStart(e?: EventTouch): void {
-        if (this._locked || !e || !this._inTouchArea(e) || !this._toLocal(e, this._emitPos)) return;
-        this._pressed = true;
-        this._holding = true;
-        this._acc = 0;
+        if (this.inputLocked || !e || !this._inTouchArea(e) || !this._toLocal(e, this._pressPos)) return;
+        this._emitPos.set(this._pressPos);
         for (let i = 0; i < this.burstOnTouch; i++) this._emit();
         this.onPress?.();
     }
 
-    /** Kéo ra ngoài touchArea thì ngừng phụt, kéo vào lại (chưa thả tay) thì phụt tiếp. */
-    onTouchMove(e?: EventTouch): void {
-        if (!this._pressed || !e) return;
-        const inside = this._inTouchArea(e);
-        if (inside && !this._holding) this._acc = 0;
-        this._holding = inside;
-        if (inside) this._toLocal(e, this._emitPos);
-    }
-
-    onTouchEnd(): void {
-        this._pressed = false;
-        this._holding = false;
-    }
-
     protected update(dt: number): void {
-        if (this._holding && this.rate > 0) {
-            this._acc += dt * this.rate;
+        if (this.streaming && this.streamPoint) {
+            this.node.getComponent(UITransform)!.convertToNodeSpaceAR(this.streamPoint.worldPosition, this._emitPos);
+            this._emitPos.z = 0;
+            this._acc += dt * this.streamRate;
             while (this._acc >= 1) {
                 this._acc -= 1;
                 this._emit();
