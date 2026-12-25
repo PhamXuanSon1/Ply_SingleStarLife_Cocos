@@ -5,6 +5,8 @@ const { ccclass, property, executeInEditMode, requireComponent, menu } = _decora
 /** Ký tự ngăn nhóm và giá trị trong tên skin Spine: "hat/2". */
 const SEP = '/';
 const NONE = '(none)';
+/** Tên skin ghép do script tạo, dùng để nhận ra skin đã bị thay (xem update). */
+const COMBINED_SKIN = 'SpineCharacter';
 
 /** Gán danh sách dropdown cho một property của riêng object này (cách sp.Skeleton làm với Default Skin). */
 function setEnumList(obj: object, prop: string, names: string[]): void {
@@ -139,7 +141,8 @@ export class SpineCharacter extends Component {
             if (this._sig() !== this._editorSig) this._loadStart();
         }
         const skel = this._runtimeSkeleton();
-        if (skel && (this._dirty || skel !== this._appliedSkel)) this._apply();
+        // Trong editor, sp.Skeleton có thể tự đặt lại skin "default" trên cùng skeleton (vd. khi refresh asset .skel): ghép lại.
+        if (skel && (this._dirty || skel !== this._appliedSkel || (EDITOR && !this._hasCombinedSkin(skel)))) this._apply();
         if (EDITOR && skel) {
             const o = this._startOutfit();
             const anim = o ? o._animation : this._animation;
@@ -331,6 +334,12 @@ export class SpineCharacter extends Component {
         return spine && spine.skeletonData ? spine._skeleton || null : null;
     }
 
+    /** Skeleton đang dùng skin ghép của script này (so theo tên: runtime wasm trả về object skin mới mỗi lần đọc). */
+    private _hasCombinedSkin(skel: sp.spine.Skeleton): boolean {
+        const s = skel.skin;
+        return !!s && s.name === COMBINED_SKIN;
+    }
+
     /** Ghép skin. Trả về false nếu skeleton chưa sẵn sàng (update sẽ ghép ở frame sau). */
     private _apply(): boolean {
         this._dirty = true;
@@ -348,7 +357,7 @@ export class SpineCharacter extends Component {
         if (!skel) return false;
 
         const data = skel.data;
-        const combined = new sp.spine.Skin('SpineCharacter');
+        const combined = new sp.spine.Skin(COMBINED_SKIN);
         for (const name of this._current) {
             const s = data.findSkin(name);
             if (s) combined.addSkin(s);
