@@ -35,6 +35,9 @@ export class UpgradeChoice {
 
     @property({ type: [Node], tooltip: 'Node tắt đi khi chọn thẻ này (ví dụ nhà, xe khi lên sân khấu)' })
     hides: Node[] = [];
+
+    @property({ type: [Node], tooltip: 'Node bật lên khi chọn thẻ này (ví dụ đám đông ở club)' })
+    shows: Node[] = [];
 }
 
 /** Một mốc tiền: đủ Price thì hiện popup 2 thẻ. */

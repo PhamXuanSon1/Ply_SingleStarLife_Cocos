@@ -44,13 +44,16 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
   |---|---|---|---|
   | $5K | CHOOSE YOUR OUTFIT | COWBOY: Spine `Chap2` `clothes/5 hat/6 jewelry/6`, ẩn `glasses` | ROCKSTAR: `Chap3` `clothes/7 hat/7 jewelry/7`, ẩn `glasses` |
   | $20K | CHOOSE YOUR MIC | NEON PARTY: loa `20309` + mic level 1 | ROYAL GOLD: `speaker_gold_boombox` + mic level 2 |
-  | $50K | CHOOSE YOUR HOME | MANSION: `10109` / nền `10309` / hồ bơi `10408` | CLUB STAGE: nền `Story/50004`, tắt House, Backyard, Bike |
+  | $50K | CHOOSE YOUR HOME | MANSION: `10109` / nền `10309` / hồ bơi `10408` | CLUB STAGE: nền `Story/50004`, tắt House, Backyard, Bike, bật `ClubFront` (`UpgradeChoice.shows`) |
   | $100K | CHOOSE YOUR SUPERCAR | RED FURY | GOLD BOLT |
 
   Mốc $100K (`toStore`): thẻ nào cũng mở store ngay, popup giữ nguyên, sau đó chạm đâu cũng ra store (`StoreRedirect.arm`). `StoreRedirect.timeLimit` = 0 (tắt).
   Tay hướng dẫn (`ChoiceHand`) nhấp lần lượt 2 thẻ: mốc 1 và 4 hiện ngay, mốc 2 và 3 sau 1.5 s chưa chọn (`handDelay`).
   Hình mic trên thẻ mốc 2 đổi theo bộ đồ đã chọn (`UpgradeChoice.accents`).
-  Art thẻ ở `UI/Choice/`: `card_choice`, `cash_bar_fill` vẽ mới; `home_mansion` chụp từ chính cảnh biệt thự trong game (đổi cảnh thì chụp lại), `home_stage` cắt từ `Story/50004`; `car_yellow` đổi màu từ `Car_sportcar_red`;
+  Cảnh club theo video `Singerstarlife_v6_9x16_40s_241226.mp4` (bản 1080p của `MusicStarClubExample`), mọi chuyển động dùng `WaveMotion`, số đo từ video:
+  - Đám đông: `Club/crowd_hands.png` (918×484, tách từ video, 148 KB) dùng cho cả 2 hàng. `CrowdFront` nhún `|sin|` 0.638 s cao 46; `CrowdBack` = cùng ảnh lật ngang, nhuộm tối, cao 34, trễ 0.177 s. Mỗi hàng 5 bản lật xen kẽ để phủ màn ngang.
+  - Đèn: 4 tia (`bg_club/Beams`, sprite `Fx/Light_Ray_007`) quét ±19°, chu kỳ 2.9 / 2.6 / 2.2 / 1.95 s; `ClubFront/FloorGlow` (`Fx/glow`) trôi ngang 3.8 s. Material cộng sáng `SpriteAdd.mtl`. Độ sáng = alpha của Sprite.
+  Art thẻ ở `UI/Choice/`: `card_choice_left` (xám), `card_choice_right` (cam, tia nắng) gán ở Sprite của `CardLeft|CardRight/Body`, và `cash_bar_fill` vẽ mới; `home_mansion` chụp từ chính cảnh biệt thự trong game (đổi cảnh thì chụp lại), `home_stage` cắt từ `Story/50004`; `car_yellow` đổi màu từ `Car_sportcar_red`;
   `outfit_rockstar` = `icon_30107` che phần ngực trần (icon gốc hở ngực, đừng dùng lại). `Story/50004_blur` làm như các ảnh `_blur` khác.
   Animation nhân vật bị gắn cờ vì lắc hông: cả 3 file `Character/Chap1|2|3/*.skel` đã sửa trực tiếp keyframe (mọi animation):
   `body` và `hip` không còn dịch ngang (giữ ở setup pose, nên chuyển animation cũng không trượt), `hip` không xoay,

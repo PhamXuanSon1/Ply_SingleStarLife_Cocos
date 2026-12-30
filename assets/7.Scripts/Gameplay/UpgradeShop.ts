@@ -93,6 +93,7 @@ export class UpgradeShop extends Component {
 
     private _transform(choice: UpgradeChoice): void {
         choice.hides.forEach(n => n && (n.active = false));
+        choice.shows.forEach(n => n && (n.active = true));
         choice.levels.forEach(l => l?.target?.setLevel(l.level));
         this.levelTag?.setLevel(this._index);
     }
