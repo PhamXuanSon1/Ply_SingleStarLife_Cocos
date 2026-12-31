@@ -1,5 +1,4 @@
 import { _decorator, Camera, Component, EventTouch, Node, Sprite, SpriteFrame, UIOpacity, UITransform, v3, Vec3 } from 'cc';
-import { pc } from '../Manager/PointerController';
 const { ccclass, property, menu } = _decorator;
 
 /** Một tờ tiền đang bay. */
@@ -17,6 +16,7 @@ interface Bill {
  * Giữ chạm màn hình → tiền giấy phụt lên tại điểm chạm, toả hình nón rồi rơi chậm (port CashFx của Star Life).
  * Thông số mặc định lấy từ ParticleSystem "Idle_Click/CashFx" của game gốc, đơn vị Unity (world unit, giây).
  * Đặt node này dưới UI/Canvas3D/Scene, sau Gameplay để tiền vẽ đè lên nhân vật.
+ * Không tự nghe chạm: ConveyorDrag chuyển những chạm không trúng thẻ vào onTouchStart / Move / End.
  */
 @ccclass('MoneyBurstFx')
 @menu('Gameplay/MoneyBurstFx')
@@ -95,12 +95,6 @@ export class MoneyBurstFx extends Component {
     set inputLocked(v: boolean) {
         this._locked = v;
         if (v) this.onTouchEnd();
-    }
-
-    protected start(): void {
-        pc.bindingStart = (e?: EventTouch) => this.onTouchStart(e);
-        pc.bindingMove = (e?: EventTouch) => this.onTouchMove(e);
-        pc.bindingEnd = () => this.onTouchEnd();
     }
 
     onTouchStart(e?: EventTouch): void {

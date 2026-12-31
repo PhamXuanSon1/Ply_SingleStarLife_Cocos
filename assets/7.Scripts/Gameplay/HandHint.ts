@@ -2,11 +2,11 @@ import { _decorator, Color, Component, Graphics, Node, Sprite, SpriteFrame, UIOp
 const { ccclass, property, menu } = _decorator;
 
 /**
- * Tay hướng dẫn intro "tap & hold": tay ấn xuống ở Point A, vòng sóng loang ra 1 lần, giữ tay kéo sang Point B,
+ * Tay hướng dẫn kéo / chạm: tay ấn xuống ở Point A, vòng sóng loang ra 1 lần, giữ tay kéo sang Point B (trùng A = chỉ chạm),
  * tới nơi thì ẩn tay, chờ Hide Time rồi lặp lại từ đầu.
  * Gắn lên node tay (Sprite, pivot ở đầu ngón tay). Kéo hai node điểm trên Scene để chỉnh đường đi.
  * Ripple: node có Graphics, đặt TRƯỚC node tay trong Hierarchy (vẽ dưới tay); component tự vẽ vòng tròn.
- * Tắt node tay (ui.firstOff) ở lần chạm đầu tiên thì vòng sóng tắt theo.
+ * Tắt node tay thì vòng sóng và vật đang cầm (carried) tắt theo. Point A / B lấy vị trí mỗi frame nên có thể là vật đang chạy.
  */
 @ccclass('HandHint')
 @menu('Gameplay/HandHint')
@@ -53,6 +53,11 @@ export class HandHint extends Component {
     @property({ tooltip: 'Độ dày nét vòng sóng' })
     rippleWidth = 10;
 
+    /** Vật tay cầm theo khi kéo (thẻ mẫu của ConveyorHint), cùng cha với node tay. */
+    carried: Node | null = null;
+    /** Gọi đầu mỗi nhịp lặp lại, trước khi tay hiện (đổi Point A ở đây). */
+    onLoop: (() => void) | null = null;
+
     private _baseScale = new Vec3();
     private _t = 0;
     private _sprite: Sprite | null = null;
@@ -78,11 +83,22 @@ export class HandHint extends Component {
 
     onDisable(): void {
         if (this.ripple) this.ripple.active = false;
+        if (this.carried?.isValid) this.carried.active = false;
     }
 
     update(dt: number): void {
         this._t += dt;
+        const period = this._period();
+        if (this._t >= period) {
+            this._t %= period;
+            this.onLoop?.();
+            if (!this.node.active) return;
+        }
         this._place();
+    }
+
+    private _period(): number {
+        return Math.max(0.05, this.pressTime + this.waveTime + this.dragTime + this.hideTime);
     }
 
     private _place(): void {
@@ -92,12 +108,12 @@ export class HandHint extends Component {
         parent.inverseTransformPoint(this._b, this.pointB.worldPosition);
 
         const p1 = this.pressTime, p2 = p1 + this.waveTime, p3 = p2 + this.dragTime;
-        const period = Math.max(0.05, p3 + this.hideTime);
-        const t = this._t % period;
+        const t = this._t;
 
         // Ẩn ở Point B
         const visible = t < p3;
         if (this._sprite) this._sprite.enabled = visible;
+        if (this.carried) this.carried.active = t >= p1 && visible;
         if (!visible) {
             this._setRipple(-1);
             return;
@@ -121,6 +137,7 @@ export class HandHint extends Component {
             Vec3.lerp(this._pos, this._a, this._b, 0.5 - 0.5 * Math.cos(k * Math.PI));
         }
         this.node.setPosition(this._pos);
+        if (this.carried) this.carried.setPosition(this._pos);
         const s = 1 - (1 - this.pressScale) * down;
         this.node.setScale(this._baseScale.x * s, this._baseScale.y * s, this._baseScale.z);
         const frame = down >= 0.9 ? this.pressFrame : this.normalFrame;

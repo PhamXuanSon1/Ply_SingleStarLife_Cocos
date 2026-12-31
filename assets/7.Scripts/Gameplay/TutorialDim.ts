@@ -1,26 +1,21 @@
-import { _decorator, Color, Component, Node, Sprite, UIOpacity, UIRenderer } from 'cc';
-import { ShopButton } from './ShopButton';
+import { _decorator, Component, Node, Sprite, UIOpacity } from 'cc';
 const { ccclass, property, menu } = _decorator;
 
 /**
  * Làm tối nền khi đang hiện hướng dẫn, để chữ và tay hướng dẫn nổi lên, không bị chìm vào chi tiết phía sau.
  * Gắn lên node phủ tối (Sprite đen, có UIOpacity). Đặt node này trong Hierarchy NGAY DƯỚI những gì cần giữ sáng
- * (chữ, tay, nút được chỉ): cái gì vẽ trước nó thì bị tối, vẽ sau thì giữ sáng.
+ * (nhân vật, chữ, tay): cái gì vẽ trước nó thì bị tối, vẽ sau thì giữ sáng.
  * Hiện khi bất kỳ node trong Triggers đang bật (activeInHierarchy); tắt hết thì mờ dần rồi tắt phần vẽ.
  * Texts: chữ đi kèm hướng dẫn, mờ vào / ra cùng lớp tối (opacity 0 → 255).
- * Highlight Buttons: nút nằm trên lớp tối; nút chưa đủ tiền bị tô tối bằng màu, chỉ nút đủ tiền giữ sáng.
  */
 @ccclass('TutorialDim')
 @menu('Gameplay/TutorialDim')
 export class TutorialDim extends Component {
-    @property({ type: [Node], tooltip: 'Hướng dẫn đang hiện khi một trong các node này bật (ví dụ IntroText, BtnHandHint/Hand)' })
+    @property({ type: [Node], tooltip: 'Hướng dẫn đang hiện khi một trong các node này bật (ví dụ ConveyorHint/Showing)' })
     triggers: Node[] = [];
 
-    @property({ type: [UIOpacity], tooltip: 'Chữ đi kèm (ví dụ TAP TO UPGRADE): mờ vào / ra cùng lớp tối' })
+    @property({ type: [UIOpacity], tooltip: 'Chữ đi kèm (ví dụ DRAG TO UPGRADE!): mờ vào / ra cùng lớp tối' })
     texts: UIOpacity[] = [];
-
-    @property({ type: [ShopButton], tooltip: 'Nút nằm trên lớp tối: nút chưa đủ tiền bị tô tối như nền, chỉ nút đủ tiền giữ sáng' })
-    highlightButtons: ShopButton[] = [];
 
     @property({ min: 0, max: 255, tooltip: 'Độ tối khi hiện (0..255)' })
     dimOpacity = 150;
@@ -28,39 +23,21 @@ export class TutorialDim extends Component {
     @property({ min: 0, tooltip: 'Thời gian mờ vào / ra (giây)' })
     fadeTime = 0.25;
 
-    @property({ tooltip: 'Chỉ hiện 1 lần: hiện xong rồi tắt thì không hiện lại nữa (tay hướng dẫn vẫn chạy riêng)' })
-    once = false;
-
-    /** Đã hiện và tắt xong (chế độ once). */
-    private _done = false;
-    private _shown = false;
-
     private _op: UIOpacity | null = null;
     private _k = 0;
-    /** Màu gốc của các renderer đang bị tô tối. */
-    private _tinted = new Map<UIRenderer, Color>();
-    private _tmp = new Color();
 
     onLoad(): void {
         this._op = this.getComponent(UIOpacity) || this.addComponent(UIOpacity);
         this._apply();
     }
 
-    onDisable(): void {
-        this._restoreAll();
-    }
-
     update(dt: number): void {
-        const on = !this._done && this.triggers.some(n => n && n.activeInHierarchy);
-        if (on) this._shown = true;
-        else if (this.once && this._shown) this._done = true;
+        const on = this.triggers.some(n => n && n.activeInHierarchy);
         const target = on ? 1 : 0;
-        if (this._k !== target) {
-            const step = this.fadeTime > 0 ? dt / this.fadeTime : 1;
-            this._k = on ? Math.min(1, this._k + step) : Math.max(0, this._k - step);
-            this._apply();
-        }
-        this._tintButtons();
+        if (this._k === target) return;
+        const step = this.fadeTime > 0 ? dt / this.fadeTime : 1;
+        this._k = on ? Math.min(1, this._k + step) : Math.max(0, this._k - step);
+        this._apply();
     }
 
     private _apply(): void {
@@ -73,34 +50,5 @@ export class TutorialDim extends Component {
         });
         const r = this.getComponent(Sprite);
         if (r) r.enabled = k > 0;
-    }
-
-    /** Phủ đen độ mờ a lên hình đặc = nhân màu với (1 - a). Tô tối nút xám, trả màu nút sáng. */
-    private _tintButtons(): void {
-        if (this._k <= 0) {
-            if (this._tinted.size) this._restoreAll();
-            return;
-        }
-        const f = 1 - (this.dimOpacity / 255) * this._k;
-        for (const b of this.highlightButtons) {
-            if (!b) continue;
-            const dark = !b.ready;
-            // Lấy lại mỗi frame: nút đổi icon / nền lúc chạy
-            for (const r of b.node.getComponentsInChildren(UIRenderer)) {
-                let base = this._tinted.get(r);
-                if (!dark) {
-                    if (base) { r.color = base; this._tinted.delete(r); }
-                    continue;
-                }
-                if (!base) { base = r.color.clone(); this._tinted.set(r, base); }
-                this._tmp.set(base.r * f, base.g * f, base.b * f, base.a);
-                r.color = this._tmp;
-            }
-        }
-    }
-
-    private _restoreAll(): void {
-        this._tinted.forEach((c, r) => { if (r.isValid) r.color = c; });
-        this._tinted.clear();
     }
 }

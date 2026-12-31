@@ -18,7 +18,7 @@ export function formatShort(n: number): string {
 
 /**
  * Tiền trên HUD. Giữ chạm (MoneyBurstFx.isHolding) thì tiền chảy theo holdPerSec, mỗi lần chạm cộng thêm tapCash,
- * không chạm thì chảy chậm theo idlePerSec. Mọi khoản nhân với incomeMultiplier (UpgradeShop đặt theo số lần nâng cấp).
+ * không chạm thì chảy chậm theo idlePerSec. Mọi khoản nhân với incomeMultiplier (UpgradeFlow đặt theo số lần nâng cấp).
  * Chữ chạy mượt về số thật, dạng "$5,240".
  */
 @ccclass('Economy')
@@ -78,7 +78,7 @@ export class Economy extends Component {
     @property({ tooltip: 'Thời gian chữ "-N" bay và mờ (giây)' })
     floatDuration = 0.8;
 
-    /** Hệ số thu nhập, UpgradeShop đặt theo số lần nâng cấp. */
+    /** Hệ số thu nhập, UpgradeFlow đặt theo số lần nâng cấp. */
     incomeMultiplier = 1;
 
     private _cash = 0;

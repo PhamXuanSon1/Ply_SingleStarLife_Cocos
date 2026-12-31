@@ -30,28 +30,40 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
 
 ## Gameplay của playable (theo kịch bản, khác game gốc)
 
-- Bắt đầu: garage cũ, Rabbit áo rách (`Chap1` skin `clothes/1 hat/1 jewelry/0 mic/1`), máy hát rỉ (`speaker_1`), xe máy rỉ (`bike1_0`), lò nướng (`backyard_1`).
+- Bắt đầu: garage cũ, Rabbit áo rách (`Chap1` skin `clothes/1 hat/1 jewelry/0 mic/1`), máy hát rỉ (`speaker_1`). Sân trống: xe máy và hồ bơi chỉ có sau khi mua (`Bike`, `Backyard` có `startLevel` 0).
   Ẩn logo (UI tên), thanh menu dưới (`BotBG` đã xoá), nút Install dọc (bị 4 nút che), chữ "Tap to play".
-- Nhãn `Lv.N <danh hiệu>` (`LevelTag`, RichText): số level giả theo `levels` (scene: `1 / 5 / 15 / 60`), danh hiệu Poor Rabbit → Street Rapper → Rising Star → Superstar.
+- Nhãn `Lv.N <danh hiệu>` (`LevelTag`, RichText): số level giả theo `levels` (scene: `1 / 3 / 6 / 10 / 15 / 25 / 40 / 60`), danh hiệu Poor Rabbit → Street Rapper → Block Star → Club Rapper → Rising Star → Hit Maker → Icon → Superstar.
+  RichText của nhãn phải tắt `handleTouchEvent`, nếu bật nó nuốt chạm ngay trên nhãn (chạm không ra store).
   `Lv.N` vàng, danh hiệu trắng, viền đen. `followHead` bật: bám vị trí bone `head` (không xoay theo), thêm `horizontalOnly` thì chỉ bám ngang, giữ độ cao trong scene;
   tắt: đứng yên ở vị trí trong scene (scene hiện tắt).
-- Tut "HOLD TO RAP" + tay giữ trên nhân vật. Giữ: 1500$/s, mỗi lần chạm +300$, không chạm 120$/s (đã +20%); tiền bay 38.4 tờ/s khi giữ, 5 tờ mỗi lần chạm; nhân hệ số `[1, 2.5, 6, 10]` theo số lần đã nâng (`Economy`, `UpgradeShop`).
-  Đo trong preview: $5K sau ~4 s giữ, $20K sau ~6.5 s nữa, $50K sau ~7 s nữa.
-- 4 nút = 4 instance của prefab `5.Prefabs/Gameplay/UpgradeButton` (`ShopButton`), mỗi lần mua nút đổi sang món kế, giá cao hơn.
-  Mỗi nút một nền màu (Outfit `btn_purple`, Mic `btn_green`, Map `btn_yellow`, Car `btn_blue`); chưa đủ tiền thì nền + hình xám bằng
-  `Sprite.grayscale` (không cần ảnh xám). Hình món tự co vừa `IconBox` (giữ tỉ lệ), chỉnh từng tier bằng `iconScale`/`iconOffset`;
-  xem trong editor bằng `previewTier` / `previewLocked`. Hình dùng sprite vật đã có trong scene (biệt thự, loa, hồ bơi, xe) để khỏi
-  thêm icon vào build; chỉ bộ đồ và 2 món teaser không có vật trong scene nên vẫn dùng icon `Icons/Product`.
-  Instance chỉnh qua Inspector (override); tham chiếu từ scene vào nút (UpgradeShop.buttons, TutorialDim) phải gán bằng editor.
+- **Băng chuyền** (`HUD/BotHud/BotTab/Conveyor`, nhánh Ply7): `ConveyorBelt` chạy phải → trái liên tục, 5 ô thẻ (prefab `5.Prefabs/Gameplay/ConveyorCard`)
+  quay vòng; `UpgradeFlow` chia món: xen kẽ, tối đa `maxGoods` = 3 đồ xịn, còn lại là đồ cũ / rác. Không món nào có 2 thẻ cùng lúc, không có ô trống
+  (thẻ vừa lấy thì ô đó nhận ngay món khác). Món đang dùng và đồ xịn đã mua thì không ra nữa. Đủ tiền mà món mua được đang khuất thì món đó được đưa vào giữa.
+  Màn rộng (tablet, ngang) có 2 hộp máy `CapLeft/CapRight` che chỗ thẻ vào / ra. Ảnh băng, thẻ rác, thẻ vàng, tia sáng tự vẽ: `3.Sprites/Gameplay/UI/Conveyor`.
+- Chạm chỉ vào qua `ConveyorDrag` (gán `pc.binding*`): trúng thẻ thì lấy thẻ, còn lại chuyển cho `MoneyBurstFx` (giữ để rap, phụt tiền).
+  Lấy thẻ bằng 2 cách như nhau: chạm rồi nhấc tay (rê dưới `tapMove`), hoặc kéo thả cao hơn `dropLine`; thả thấp hơn thì thẻ về băng.
+- Kiếm tiền như bản gốc: giữ 1500$/s, mỗi lần chạm +300$, không chạm 120$/s, nhân hệ số `[1, 3, 5.5, 9, 13, 17, 22]` theo số đồ xịn đã lấy (`Economy`, `UpgradeFlow`).
+  Chưa lấy được thì cả thẻ lẫn hình trắng đen (`Sprite.grayscale`), không có ổ khoá; đủ tiền thì có màu. Đồ cũ / rác giá $1.
+- **Giới hạn thời gian** (`Manager/GameManager`, `playtimeLimit` = 30 s, 0 = tắt): đếm từ lần chạm đầu; hết giờ mà chưa tới màn cuối thì mọi chạm mở store.
+  Thay cho `StoreRedirect.timeLimit` cũ (Ply1–3: 45 s; Ply4, Ply6: 0 = tắt).
+- Hướng dẫn (`ConveyorHint`, mỗi lúc một cái):
+  - "HOLD TO RAP" (`Scene/HoldHint`): hiện ngay lúc vào game, nền tối; sau đó nhắc lại khi chưa đủ tiền mà 2 s không giữ chạm.
+  - "DRAG TO UPGRADE!": vừa đủ $5K thì khoá giữ chạm, băng chạy chậm, tay cầm bản sao mờ của áo khoác đỏ kéo từ băng lên người; chỉ lấy được áo đỏ (kéo hoặc chạm).
+  - Các món sau: đủ tiền mà 1.2 s chưa kéo thì tay kéo hiện (không chữ, không tối nền).
+- Các món (`UpgradeFlow.goods` / `junk`): mỗi món là một lựa chọn, `effects` đưa từng thứ về đúng level (`UpgradeLevel.setLevel`), không theo thứ tự nâng cấp.
+  Lấy đủ `goodsToFinish` = 7 đồ xịn thì vào màn cuối. Đồ cũ / rác thay món đang có, hiện "TRASH!", không đổi level; đồ xịn bị thay mất thì mua lại được.
+  Đo trong preview: 17–23 s từ lần chạm đầu tới thẻ xe.
 
-  | Nút | Lần 1 | Lần 2 | Món teaser (bấm = store) |
-  |---|---|---|---|
-  | Outfit | $5K: cao bồi áo đỏ (Spine `Chap2` `clothes/5 hat/6 jewelry/6`, ẩn `glasses`; icon `icon_30105`) | $60K: áo da đen (`Chap3` `clothes/7 hat/7 jewelry/7`, ẩn slot `glasses` cho giống ảnh game) | $150K `icon_30109` (bộ hồng, chỉ icon) |
-  | Mic/loa | $20K: máy hát vàng + mic vàng | $80K: loa party `20309` | $200K `icon_20208` |
-  | Map | $50K: biệt thự `10108`, nền `10308`, hồ bơi `10408`, bạn gái 1 cổ vũ | $120K: `10109`/`10309`/`10409` | $300K `icon_10409` |
-  | Supercar | $100K: `10209` | – | $250K `icon_10208` |
+  | Nhóm | Đồ xịn | Đồ cũ / rác ($1) |
+  |---|---|---|
+  | Bộ đồ (`CharacterLook.outfits`, level = số thứ tự) | $5K áo đỏ (hướng dẫn), $15K, $45K, $50K, $60K, $70K áo da, $85K, $90K (`icon_30102`–`30109`) | áo rách `30101` |
+  | Loa + mic | $20K loa party `20309`; $80K loa vàng `speaker_gold_boombox` + mic vàng | máy hát rỉ + mic rỉ |
+  | Nhà + nền + hồ bơi | $40K biệt thự `10108` | garage cũ `house1_1` |
+  | Xe | $10K xe máy đỏ `bike1_3` | xe rỉ `bike1_0` |
+  | Sân (thay hồ bơi) | – | đống rác `backyard_0`, lò nướng rỉ `backyard_1`, mèo bìa `statue_1` |
 
-  Giá lần 2 cao hơn lần 1 của nút sau để người chơi nâng nhiều loại.
+- Màn cuối (`SupercarFinale`): đủ 7 món đồ xịn → băng chạy nhanh đưa thẻ siêu xe đỏ (glow vàng) ra giữa rồi dừng, mọi thứ tối đi, chỉ còn thẻ xe +
+  "GET THE LAMBORGHINI!" + tay chạm. Từ lúc tối, chạm bất kỳ đâu cũng mở store; `gameEnd()` gửi lúc này. Không dùng endcard Win/Lose.
   Animation nhân vật bị gắn cờ vì lắc hông: cả 3 file `Character/Chap1|2|3/*.skel` đã sửa trực tiếp keyframe (mọi animation):
   `body` và `hip` không còn dịch ngang (giữ ở setup pose, nên chuyển animation cũng không trượt), `hip` không xoay,
   nhún lên xuống của `body`/`hip` còn 40 % quanh mức trung bình của từng animation. Tay, đầu, thân trên, chân giữ nguyên.
@@ -77,8 +89,6 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
   Cô 1 bản covered: art mới, riêng region `body` dán lại thân áo che kín của mình (UV / mesh của `body` không đổi nên khớp).
   Texture thu nhỏ 0.6 (giữ `size:` trong atlas, resize premultiplied, loang màu viền vào vùng trong suốt) và lưu **WebP q80**: dòng đầu atlas đổi sang `.webp`,
   uuid giữ nguyên (đổi tên `.meta`). Builder chỉ nén `.png/.jpg`, file `.webp` vào build nguyên trạng: ~95–145 KB mỗi texture (trước 0.3–1.5 MB PNG).
-- Được nâng 3 lần; lần bấm nút thứ 4 (nút nào cũng được) → store. Bấm món teaser → store.
-  Dự phòng: nâng đủ 3 lần mà 8 s không bấm thì chạm đâu cũng ra store (`StoreRedirect.afterDoneDelay`). `timeLimit` = 0 (tắt).
 
 ## Việc còn mở
 

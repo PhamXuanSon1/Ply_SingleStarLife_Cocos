@@ -16,6 +16,9 @@ export class SpineFlash extends Component {
     @property({ range: [0, 1, 0.01], slide: true, tooltip: 'Độ trắng ở đỉnh nháy (1 = trắng hẳn)' })
     peak = 0.85;
 
+    @property({ min: 0.1, tooltip: 'Tốc độ cả hiệu ứng so với game gốc (1 = như gốc, 1.2 = nhanh hơn 20 %)' })
+    fxSpeed = 1.2;
+
     @property({ tooltip: 'Lần 1: lên trắng (giây)' })
     flashIn1 = 0.25;
     @property({ tooltip: 'Lần 1: về màu (giây)' })
@@ -50,7 +53,7 @@ export class SpineFlash extends Component {
 
     update(dt: number): void {
         if (this._t < 0) return;
-        this._t += dt;
+        this._t += dt * this.fxSpeed;
         const t = this._t;
         const a1 = this.flashIn1, b1 = a1 + this.flashOut1, p = b1 + this.pause, a2 = p + this.flashIn2, b2 = a2 + this.flashOut2;
         let k: number;

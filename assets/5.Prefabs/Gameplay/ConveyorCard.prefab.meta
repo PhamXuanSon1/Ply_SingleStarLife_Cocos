@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "7e0dbaff-5b28-43c8-9c56-38a586946a05",
+  "uuid": "fa934ba2-30da-4bec-acd1-eec4d80d9ca8",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "UpgradeButton"
+    "syncNodeName": "ConveyorCard"
   }
 }

@@ -18,17 +18,20 @@ const DURATION = 1.25;
 
 /**
  * Level của một property trong Gameplay (House, Bike, Speaker, GirlFriend…): mỗi node con có Sprite hoặc Spine là một level.
- * Level 0 = tắt hết (chưa mở), level 1 = ảnh con đầu tiên, level tối đa = số ảnh con.
- * Lên level chạy FX đổi ảnh của game gốc: co dãn, nháy trắng, mờ đi, đổi ảnh, hiện lại (1.25s, neo mép dưới ảnh).
+ * Level 0 = tắt hết (chưa có), level 1 = ảnh con đầu tiên, level tối đa = số ảnh con. Đổi được sang bất kỳ level nào, kể cả về 0.
+ * Đổi level chạy FX đổi ảnh của game gốc: co dãn, nháy trắng, mờ đi, đổi ảnh, hiện lại (1.25s chia Fx Speed, neo mép dưới ảnh).
  */
 @ccclass('PropertyLevel')
 @menu('Gameplay/PropertyLevel')
 export class PropertyLevel extends UpgradeLevel {
-    @property({ tooltip: 'Level lúc bắt đầu. 0 = ẩn, mở ở lần nâng đầu tiên' })
+    @property({ tooltip: 'Level lúc bắt đầu. 0 = ẩn, chưa có gì' })
     startLevel = 1;
 
-    @property({ tooltip: 'Chạy FX đổi ảnh khi lên level' })
+    @property({ tooltip: 'Chạy FX đổi ảnh khi đổi level' })
     playFx = true;
+
+    @property({ min: 0.1, tooltip: 'Tốc độ cả hiệu ứng so với game gốc (1 = như gốc, 1.2 = nhanh hơn 20 %)' })
+    fxSpeed = 1.2;
 
     @property({ tooltip: 'Bật ảnh mới đè lên ảnh cũ (ảnh sau phải nằm dưới trong Hierarchy), 1 frame sau mới tắt ảnh cũ. Không chạy FX. Dùng cho nền Bg' })
     overlayNext = false;
@@ -51,7 +54,6 @@ export class PropertyLevel extends UpgradeLevel {
     private _baseScale = new Map<Node, Vec3>();
 
     get level(): number { return this._level; }
-    get maxLevel(): number { return this._images().length; }
 
     onLoad(): void {
         this._images().forEach(n => {
@@ -62,23 +64,15 @@ export class PropertyLevel extends UpgradeLevel {
         this._show(this._level);
     }
 
-    levelUp(): boolean {
-        return this._goTo(this._level + 1);
-    }
-
-    levelUpMax(): boolean {
-        return this._goTo(this.maxLevel);
-    }
-
     /** Đổi thẳng từ ảnh hiện tại sang ảnh của level `target` (1 lần FX). */
-    private _goTo(target: number): boolean {
-        if (target <= this._level || target > this.maxLevel) return false;
+    setLevel(target: number): boolean {
         const images = this._images();
+        if (target === this._level || target < 0 || target > images.length) return false;
         if (this._fxTime >= 0) this._finishFx();
         const from = this._level > 0 ? images[this._level - 1] : null;
         this._level = target;
-        const to = images[this._level - 1];
-        if (this.overlayNext && from) {
+        const to = target > 0 ? images[target - 1] : null;
+        if (this.overlayNext && from && to) {
             to.active = true;
             this.unschedule(this._hideOld);
             this.scheduleOnce(this._hideOld, 0); // frame sau
@@ -98,7 +92,7 @@ export class PropertyLevel extends UpgradeLevel {
 
     update(dt: number): void {
         if (this._fxTime < 0) return;
-        this._fxTime += dt;
+        this._fxTime += dt * this.fxSpeed;
         if (this._fxTime >= DURATION) { this._finishFx(); return; }
         this._apply(this._fxTime);
     }
@@ -107,7 +101,7 @@ export class PropertyLevel extends UpgradeLevel {
         if (!this._changed && t >= T_CHANGE) {
             this._changed = true;
             if (this._from) this._reset(this._from, false);
-            this._prepare(this._to!);
+            if (this._to) this._prepare(this._to);
         }
         const node = this._changed ? this._to : this._from;
         if (!node) return;

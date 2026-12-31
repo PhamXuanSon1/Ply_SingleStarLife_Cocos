@@ -4,7 +4,7 @@ const { ccclass, property, menu } = _decorator;
 /**
  * Nhãn trên đầu nhân vật: "Lv.1 Poor Rabbit" kèm tam giác chỉ xuống nhấp nhô.
  * Chữ "Lv.N" màu Level Color, danh hiệu màu Name Color, cả hai viền Outline Color (RichText).
- * UpgradeShop gọi setLevel() sau mỗi lần nâng cấp: số level lấy theo Levels (số giả, không cộng dồn),
+ * UpgradeFlow gọi setLevel() sau mỗi lần nâng cấp: số level lấy theo Levels (số giả, không cộng dồn),
  * danh hiệu đổi theo Titles, nhãn nảy lên.
  * Bật Follow Head thì nhãn đi theo vị trí bone đầu (Bone Name) mỗi frame, chỉ theo vị trí, không xoay theo bone.
  * Bật thêm Horizontal Only thì chỉ bám theo chiều ngang của đầu, độ cao giữ như vị trí đặt trong scene.
