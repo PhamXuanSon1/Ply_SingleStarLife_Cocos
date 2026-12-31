@@ -26,7 +26,7 @@ export class LookOutfit {
  * Ngoại hình nhân vật theo 2 đường nâng cấp: bộ đồ (Outfit) và mic (Mic). Đổi bộ đồ có thể đổi cả skeleton
  * (bộ đồ chapter 2 nằm trong file Spine khác). Đổi xảy ra ở đỉnh lần nháy trắng của SpineFlash, animation đang chạy được giữ.
  * Bộ đồ có Mic Props thì mic là node riêng (mic đứng) bật theo level mic, node của bộ khác tắt; node vừa hiện thì nảy lên.
- * Gắn cùng node với sp.Skeleton + SpineCharacter. LookLevel nối các đường này vào nút nâng cấp.
+ * Gắn cùng node với sp.Skeleton + SpineCharacter. LookLevel nối các đường này vào HomeMakeover.
  */
 @ccclass('CharacterLook')
 @menu('Gameplay/CharacterLook')

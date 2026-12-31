@@ -18,7 +18,7 @@ const DURATION = 1.25;
 
 /**
  * Level của một property trong Gameplay (House, Bike, Speaker, GirlFriend…): mỗi node con có Sprite hoặc Spine là một level.
- * Level 0 = tắt hết (chưa mở), level 1 = ảnh con đầu tiên, level tối đa = số ảnh con. Thẻ lựa chọn đổi thẳng sang level bất kỳ.
+ * Level 0 = tắt hết (chưa mở), level 1 = ảnh con đầu tiên, level tối đa = số ảnh con. HomeMakeover đổi thẳng sang level bất kỳ.
  * Đổi level chạy FX đổi ảnh của game gốc: co dãn, nháy trắng, mờ đi, đổi ảnh, hiện lại (1.25s, neo mép dưới ảnh).
  */
 @ccclass('PropertyLevel')

@@ -30,41 +30,31 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
 
 ## Gameplay của playable (theo kịch bản, khác game gốc)
 
-- Bắt đầu: garage cũ, Rabbit áo rách (`Chap1` skin `clothes/1 hat/1 jewelry/0 mic/1`), máy hát rỉ (`speaker_1`), xe máy rỉ (`bike1_0`), lò nướng (`backyard_1`).
-  Ẩn logo (UI tên), nút Install dọc, chữ "Tap to play".
-- Nhãn `Lv.N <danh hiệu>` (`LevelTag`, RichText): số level giả theo `levels` (scene: `1 / 5 / 15 / 60`), danh hiệu Poor Rabbit → Street Rapper → Rising Star → Superstar.
-  `Lv.N` vàng, danh hiệu trắng, viền đen. `followHead` bật: bám vị trí bone `head` (không xoay theo), thêm `horizontalOnly` thì chỉ bám ngang, giữ độ cao trong scene;
-  tắt: đứng yên ở vị trí trong scene (scene hiện tắt).
-- Tut "HOLD TO RAP" + tay giữ trên nhân vật. Giữ: 1500$/s, mỗi lần chạm +300$, không chạm 120$/s; tiền bay 38.4 tờ/s khi giữ, 5 tờ mỗi lần chạm; nhân hệ số `[1, 2.5, 6, 10]` theo số lần đã nâng (`Economy`, `UpgradeShop`).
-- Nâng cấp theo **mốc tiền** (thay 4 nút ở đáy): thanh tiền trên cùng (`CashGoalBar`, đích = `Economy.goal`) đầy thì khoá chạm, dừng thu nhập, hiện `ChoicePopup` 2 thẻ.
-  Bấm thẻ: trừ tiền, popup đóng, biến hình ngay (nháy trắng nhân vật / loa; mốc nhà nháy trắng cả màn hình bằng `ScreenFlash`), thanh chạy tới mốc kế.
-  Thẻ chỉ nhận bấm sau `ChoicePopup.tapGuard` (0.7 s) để người đang tap liên tục không chọn nhầm. Dữ liệu mốc nằm ở `UpgradeShop.milestones` (Inspector).
+Kịch bản Ply8 "trả tiền nhà" (31/12/2026), làm từ Ply4B. Luồng popup chọn thẻ / cảnh club của bản trước đã gỡ khỏi nhánh này (xem ở Ply4B).
 
-  | Mốc | Popup | Thẻ trái | Thẻ phải |
-  |---|---|---|---|
-  | $5K | CHOOSE YOUR OUTFIT | COWBOY: Spine `Chap2` `clothes/5 hat/6 jewelry/6`, ẩn `glasses` | ROCKSTAR: `Chap3` `clothes/7 hat/7 jewelry/7`, ẩn `glasses` |
-  | $20K | CHOOSE YOUR MIC | NEON PARTY: loa `20309` + mic level 1 | ROYAL GOLD: `speaker_gold_boombox` + mic level 2 |
-  | $50K | CHOOSE YOUR HOME | MANSION: `10109` / nền `10309` / hồ bơi `10408` | CLUB STAGE: nền `Story/50004`, tắt House, Backyard, Bike, bật `ClubFront` (`UpgradeChoice.shows`) |
-  | $100K | CHOOSE YOUR SUPERCAR | RED FURY | GOLD BOLT |
+1. **Dẫn truyện** (`IntroCutscene`, node `Scene/Cutscene`): 2 cảnh, chạm để sang cảnh kế. `Shot1` chủ nhà chỉ tay: "PAY $5K RENT OR GET OUT!"; `Shot2` Rabbit ôm đầu: "PLEASE WAIT, I CAN SING TO PAY YOU!". Chạm lần nữa vào gameplay.
+2. **Gameplay** (`RentGame`): garage cũ, Rabbit áo rách (`Chap1` skin `clothes/1 hat/1 jewelry/0 mic/1`), máy hát rỉ, xe máy rỉ, lò nướng; chủ nhà đứng bên cạnh, tay gập trước ngực, tay kia cầm xấp tiền. `HUD/TopHud/RentHud` ở đỉnh màn hình: thanh mục tiêu `CashGoalBar` $5K, dưới là đồng hồ `RunClock` 10 s.
+   - Tut "HOLD TO RAP!" + tay. Đồng hồ chạy từ lần chạm đầu sau dẫn truyện; bỏ tay 1.2 s (`idleHint`) thì tut hiện lại.
+   - Giữ: 750$/s, mỗi lần chạm +120$, không chạm 0$ (`Economy`). Giữ liên tục mất khoảng 7 s, chạm liên tục (6–7 lần/s) khoảng 5–6 s, chạm 1 lần rồi thôi thì thua.
+   - Tiền bay ra rồi tự hút vào thanh mục tiêu (`MoneyBurstFx.homeTarget`).
+3. **Thắng** (`RentWin`): tiền từ thanh bay vào chủ nhà → cười (`happy`) → cúi chào → đi khỏi màn (`Landlord`) → `HomeMakeover`: nháy trắng, biệt thự `10109`, nền `10309`, hồ bơi, xe máy đỏ `bike1_3`, loa vàng, mic vàng, bộ cao bồi (`Chap2` `clothes/5 hat/6 jewelry/6`, ẩn `glasses`), nhãn `Lv.60 Superstar`; Rabbit tự rap tiếp (`CharacterManager.autoSing`).
+   Sau đó `ui.onWin()` bật `HUD/TopHud/CarGoal` (= `UI.win`): thanh cùng kiểu và cùng vị trí với thanh $5K, chữ "BUY THE SUPER CAR!" nằm dưới thanh, chữ đích ở cuối thay bằng ảnh xe, giá trị $0 / $50K. Chạm đâu cũng ra store.
+4. **Thua** (`RentLose`): hết 10 s chưa đủ tiền → `GrayFreeze` chụp UICam thành ảnh xám đứng yên + chữ YOU LOSE đỏ → 1.7 s sau `ui.onLose()` bật `UI/Canvas3D/KickEndcard` (= `UI.fail`): chủ nhà đá Rabbit, nút TRY AGAIN. Nút (và chạm đâu cũng vậy) ra store, không chơi lại.
+   `KickEndcard` nằm ngoài `HUD` vì `HUD` phóng theo chiều rộng (`FitVisibleSize`), để trong đó thì nút rơi khỏi màn trên iPad / màn ngang.
 
-  Mốc $100K (`toStore`): thẻ nào cũng mở store ngay, popup giữ nguyên, sau đó chạm đâu cũng ra store (`StoreRedirect.arm`). `StoreRedirect.timeLimit` = 0 (tắt).
-  Tay hướng dẫn (`ChoiceHand`) nhấp lần lượt 2 thẻ: mốc 1 và 4 hiện ngay, mốc 2 và 3 sau 1.5 s chưa chọn (`handDelay`).
-  Hình mic trên thẻ mốc 2 đổi theo bộ đồ đã chọn (`UpgradeChoice.accents`).
-  Cảnh club theo video `Singerstarlife_v6_9x16_40s_241226.mp4` (bản 1080p của `MusicStarClubExample`), mọi chuyển động dùng `WaveMotion`, số đo từ video:
-  - Đám đông: `Club/crowd_hands.png` (918×484, tách từ video, 148 KB) dùng cho cả 2 hàng. `CrowdFront` nhún `|sin|` 0.638 s cao 46; `CrowdBack` = cùng ảnh lật ngang, nhuộm tối, cao 34, trễ 0.177 s. Mỗi hàng 5 bản lật xen kẽ để phủ màn ngang.
-  - Đèn: 4 tia (`bg_club/Beams`, sprite `Fx/Light_Ray_007`) quét ±19°, chu kỳ 2.9 / 2.6 / 2.2 / 1.95 s; `ClubFront/FloorGlow` (`Fx/glow`) trôi ngang 3.8 s. Material cộng sáng `SpriteAdd.mtl`. Độ sáng = alpha của Sprite.
-  Art thẻ ở `UI/Choice/`: `card_choice_left` (xám), `card_choice_right` (cam, tia nắng) gán ở Sprite của `CardLeft|CardRight/Body`, và `cash_bar_fill` vẽ mới; `home_mansion` chụp từ chính cảnh biệt thự trong game (đổi cảnh thì chụp lại), `home_stage` cắt từ `Story/50004`; `car_yellow` đổi màu từ `Car_sportcar_red`;
-  `outfit_rockstar` = `icon_30107` che phần ngực trần (icon gốc hở ngực, đừng dùng lại). `Story/50004_blur` làm như các ảnh `_blur` khác.
-  Animation nhân vật bị gắn cờ vì lắc hông: cả 3 file `Character/Chap1|2|3/*.skel` đã sửa trực tiếp keyframe (mọi animation):
+- Nhãn `Lv.N <danh hiệu>` (`LevelTag`, RichText): `Lv.N` vàng, danh hiệu trắng, viền đen. `followHead` bật: bám vị trí bone `head`, thêm `horizontalOnly` thì chỉ bám ngang; tắt: đứng yên ở vị trí trong scene (scene hiện tắt).
+- **Chủ nhà** `0.Spines/Landlord/landlord.{json,atlas,webp}` (webp 99 KB, json 22 KB): dựng từ NPC `Events/900003` của game. **Chai bia** trên tay thay bằng xấp tiền (slot `cash` gắn cứng vào bone `body`; một ảnh gồm lòng bàn tay vẽ mới ở sau, 4 tờ `Fx/money_0` nhỏ, ngón cái vẽ mới ôm mép trái, 4 ngón gốc ôm mép phải).
+  Animation tự làm: `cross`, `point`, `happy`, `bow`, `walk`, `kick`. Tay cầm tiền là hình gốc liền với thân, không có bone riêng nên không cử động được; chỉ tay đeo đồng hồ cử động (IK `bone`).
+- **Rabbit**: thêm 2 animation vào `Character/Chap1/main.skel`: `story/panic` (ôm đầu) và `story/kicked` (bị đá). Animation cũ giữ nguyên.
+- Đồng hồ, icon bia, thanh mục tiêu lấy từ Ply5; bong bóng thoại từ Ply6 (`UI/Rent/speech_bubble`).
+- Animation nhân vật bị gắn cờ vì lắc hông: cả 3 file `Character/Chap1|2|3/*.skel` đã sửa trực tiếp keyframe (mọi animation):
   `body` và `hip` không còn dịch ngang (giữ ở setup pose, nên chuyển animation cũng không trượt), `hip` không xoay,
   nhún lên xuống của `body`/`hip` còn 40 % quanh mức trung bình của từng animation. Tay, đầu, thân trên, chân giữ nguyên.
   Tay tự do (IK `handF`, target `bone4`) không còn hạ xuống đáy quần: keyframe `bone4` thấp hơn 120 đơn vị trên hông
   được đẩy lên (cổ tay luôn ngang bụng trở lên, đo trong preview: thấp nhất 84–120 trên hông, trước đó tới −3).
   Bộ vest hồng cao bồi (`Chap3` `clothes/9`) bị gắn cờ nudity nên không dùng. `jewelry/6` gồm chuỗi ngọc trai (region tên `jewelry/ring-3`), khuyên tai, đồng hồ.
   Mic theo bộ đồ (`CharacterLook`), level 0 / 1 / 2: áo rách `mic/1`; cao bồi `mic/5` (đen) / `mic/4` (vàng tròn) / `mic/6` (vàng vuông);
-  skeleton `Chap3` không có mic tay (`mic/7-9` rỗng) nên dùng mic đứng `20107` (đen) / `20108` (thu âm) / `20109` (vàng), node `Gameplay/Character/StandMic_*`.
-  Mỗi mic đứng có con `CableJack` (ngay dưới đầu mic). `Cable.jackPoints` = 3 node này: jack nào đang hiện thì dây nối jack → loa,
-  không có jack nào hiện thì dây nối bone mic trên tay.
+  dây (`Cable`) nối bone mic trên tay với loa. Skeleton `Chap3` không có mic tay (`mic/7-9` rỗng), nhánh này không dùng.
 - Bạn gái (`GirlfriendDance`): nhân vật đang rap thì `dance`, không rap thì `idle` (chuyển mượt 0.2 s). `emote/*` chỉ là tư thế mặt 0 s, không dùng.
   Ngực nảy do **physics constraint `chest`** của Spine 4.2 (không phải deform; các timeline không tên là translate bone và gió physics).
   Runtime wasm không cho chỉnh physics constraint, nên tắt bằng file `.skel` riêng có mix của constraint `chest` = 0 (tóc vẫn bay).

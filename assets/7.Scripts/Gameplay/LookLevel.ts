@@ -6,7 +6,7 @@ const { ccclass, property, menu } = _decorator;
 export enum LookTrack { Outfit, Mic }
 Enum(LookTrack);
 
-/** Nối một đường ngoại hình của CharacterLook (bộ đồ hoặc mic) vào thẻ lựa chọn như một UpgradeLevel. Level 0 = lúc đầu. */
+/** Nối một đường ngoại hình của CharacterLook (bộ đồ hoặc mic) vào HomeMakeover như một UpgradeLevel. Level 0 = lúc đầu. */
 @ccclass('LookLevel')
 @menu('Gameplay/LookLevel')
 export class LookLevel extends UpgradeLevel {

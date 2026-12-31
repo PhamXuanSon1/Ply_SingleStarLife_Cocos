@@ -18,8 +18,8 @@ export function formatShort(n: number): string {
 
 /**
  * Tiền trên HUD. Giữ chạm (MoneyBurstFx.isHolding) thì tiền chảy theo holdPerSec, mỗi lần chạm cộng thêm tapCash,
- * không chạm thì chảy chậm theo idlePerSec. Mọi khoản nhân với incomeMultiplier (UpgradeShop đặt theo số lần nâng cấp).
- * Có goal (UpgradeShop đặt theo mốc) thì tiền dừng ở goal. Chữ chạy mượt về số thật, dạng "$5,240", bật Short Format thì "$5.2K".
+ * không chạm thì chảy chậm theo idlePerSec.
+ * Có goal (RentGame đặt) thì tiền dừng ở goal. Chữ chạy mượt về số thật, dạng "$5,240", bật Short Format thì "$5.2K".
  */
 @ccclass('Economy')
 @menu('Gameplay/Economy')
@@ -45,13 +45,13 @@ export class Economy extends Component {
     @property({ tooltip: 'Chỉ bắt đầu tăng tiền sau lần chạm đầu tiên' })
     waitFirstTouch = true;
 
-    @property({ tooltip: 'Tiền mỗi giây khi đang giữ chạm (trước hệ số)' })
+    @property({ tooltip: 'Tiền mỗi giây khi đang giữ chạm' })
     holdPerSec = 1500;
 
-    @property({ tooltip: 'Tiền cộng mỗi lần chạm (trước hệ số), để chạm liên tục cũng kiếm được như giữ' })
+    @property({ tooltip: 'Tiền cộng mỗi lần chạm, để chạm liên tục cũng kiếm được như giữ' })
     tapCash = 300;
 
-    @property({ tooltip: 'Tiền mỗi giây khi không chạm (trước hệ số)' })
+    @property({ tooltip: 'Tiền mỗi giây khi không chạm' })
     idlePerSec = 120;
 
     @property({ min: 0, tooltip: 'Độ trễ chữ đuổi theo số thật (giây). 0 = nhảy ngay' })
@@ -81,13 +81,10 @@ export class Economy extends Component {
     @property({ tooltip: 'Thời gian chữ "-N" bay và mờ (giây)' })
     floatDuration = 0.8;
 
-    /** Hệ số thu nhập, UpgradeShop đặt theo số lần nâng cấp. */
-    incomeMultiplier = 1;
-
     /** Đích của thanh tiền, tiền không vượt quá. 0 = không giới hạn. */
     goal = 0;
 
-    /** Dừng thu nhập (lúc popup chọn thẻ hiện). */
+    /** Dừng thu nhập (lúc dẫn truyện, hết màn). */
     paused = false;
 
     private _cash = 0;
@@ -151,7 +148,7 @@ export class Economy extends Component {
 
     private _earn(amount: number): void {
         if (this.paused) return;
-        this._cash += amount * this.incomeMultiplier;
+        this._cash += amount;
         if (this.goal > 0) this._cash = Math.min(this._cash, this.goal);
     }
 

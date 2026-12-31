@@ -11,10 +11,16 @@ interface Bill {
     age: number;
     life: number;
     spin: number;
+    /** Đang bay về đây (null = rơi tự do). Quỹ đạo tính từ from khi flyAge > 0. */
+    target: Node | null;
+    flyAge: number;
+    from: Vec3;
+    onArrive: (() => void) | null;
 }
 
 /**
- * Giữ chạm màn hình → tiền giấy phụt lên tại điểm chạm, toả hình nón rồi rơi chậm (port CashFx của Star Life).
+ * Giữ chạm màn hình → tiền giấy phụt lên tại điểm chạm, toả hình nón (port CashFx của Star Life) rồi tự hút vào Home Target
+ * (thanh mục tiêu); không gán Home Target thì rơi chậm rồi tan như game gốc. stream(): tuôn tiền từ node này sang node khác.
  * Thông số mặc định lấy từ ParticleSystem "Idle_Click/CashFx" của game gốc, đơn vị Unity (world unit, giây).
  * Đặt node này dưới UI/Canvas3D/Scene, sau Gameplay để tiền vẽ đè lên nhân vật.
  */
@@ -71,6 +77,21 @@ export class MoneyBurstFx extends Component {
 
     @property({ tooltip: 'Từ phần trăm tuổi này tờ tiền bắt đầu thu nhỏ về 0 (0–1)' })
     shrinkStart = 0.91;
+
+    @property({ type: Node, tooltip: 'Tiền phụt ra xong thì hút về đây (thanh mục tiêu). Để trống = rơi rồi tan' })
+    homeTarget: Node | null = null;
+
+    @property({ min: 0, tooltip: 'Phụt ra bao lâu thì bắt đầu bị hút (giây)' })
+    homeDelay = 0.3;
+
+    @property({ min: 0.05, tooltip: 'Thời gian bay về Home Target (giây)' })
+    homeTime = 0.45;
+
+    @property({ tooltip: 'Cỡ tờ tiền lúc tới nơi (tỉ lệ)' })
+    homeScale = 0.45;
+
+    @property({ tooltip: 'stream(): tiền lệch ngang ngẫu nhiên bao xa lúc xuất phát (đơn vị UI)' })
+    streamSpread = 150;
 
     private _holding = false;
     /** Chạm bắt đầu trong touchArea và chưa thả tay. */
@@ -142,11 +163,13 @@ export class MoneyBurstFx extends Component {
         for (let i = this._live.length - 1; i >= 0; i--) {
             const b = this._live[i];
             b.age += dt;
+            if (b.target?.isValid && b.age >= this.homeDelay) {
+                if (this._fly(b, dt, baseScale)) this._recycle(i);
+                continue;
+            }
             const t = b.age / b.life;
             if (t >= 1) {
-                b.node.active = false;
-                this._live.splice(i, 1);
-                this._free.push(b);
+                this._recycle(i);
                 continue;
             }
             b.vy -= this.gravity * dt;
@@ -161,8 +184,50 @@ export class MoneyBurstFx extends Component {
         }
     }
 
-    private _emit(): void {
-        if (this.frames.length === 0) return;
+    /** Tuôn count tờ tiền từ from thẳng sang to trong duration giây. onArrive gọi mỗi khi một tờ tới nơi. */
+    stream(from: Node, to: Node, count: number, duration: number, onArrive: () => void): void {
+        const emit = () => {
+            const b = this._emit();
+            if (!b) return;
+            this.node.inverseTransformPoint(b.from, from.worldPosition);
+            b.from.x += (Math.random() * 2 - 1) * this.streamSpread;
+            b.node.setPosition(b.from);
+            b.vx = b.vy = 0;
+            b.age = this.homeDelay;
+            b.target = to;
+            b.onArrive = onArrive;
+        };
+        this.schedule(emit, duration / Math.max(1, count), count - 1);
+    }
+
+    /** Bay cong về target, tăng tốc dần. Tới nơi thì trả về true. */
+    private _fly(b: Bill, dt: number, baseScale: number): boolean {
+        if (b.flyAge === 0) b.from.set(b.node.position);
+        b.flyAge += dt;
+        const k = Math.min(1, b.flyAge / this.homeTime), e = k * k, u = 1 - e;
+        this.node.inverseTransformPoint(this._tmp, b.target!.worldPosition);
+        // Điểm điều khiển = đà bay lúc bắt đầu bị hút, nên đường bay nối liền với lúc phụt ra
+        const c = this._unit() * this.homeTime * 0.35;
+        const cx = b.from.x + b.vx * c, cy = b.from.y + b.vy * c;
+        b.node.setPosition(u * u * b.from.x + 2 * u * e * cx + e * e * this._tmp.x, u * u * b.from.y + 2 * u * e * cy + e * e * this._tmp.y, 0);
+        b.node.angle += b.spin * dt;
+        const s = baseScale * (1 + (this.homeScale - 1) * e);
+        b.node.setScale(s, s, 1);
+        if (k < 1) return false;
+        b.onArrive?.();
+        return true;
+    }
+
+    private _recycle(i: number): void {
+        const b = this._live[i];
+        b.node.active = false;
+        b.onArrive = null;
+        this._live.splice(i, 1);
+        this._free.push(b);
+    }
+
+    private _emit(): Bill | null {
+        if (this.frames.length === 0) return null;
         const b = this._free.pop() || this._create();
         const frame = this.frames[Math.floor(Math.random() * this.frames.length)];
         b.node.getComponent(Sprite)!.spriteFrame = frame;
@@ -184,7 +249,10 @@ export class MoneyBurstFx extends Component {
         b.opacity.opacity = 255;
         b.node.active = true;
         b.node.setSiblingIndex(this.node.children.length - 1);
+        b.target = this.homeTarget;
+        b.flyAge = 0;
         this._live.push(b);
+        return b;
     }
 
     private _create(): Bill {
@@ -196,7 +264,7 @@ export class MoneyBurstFx extends Component {
         sprite.trim = false;
         const opacity = node.addComponent(UIOpacity);
         node.setParent(this.node);
-        return { node, opacity, vx: 0, vy: 0, age: 0, life: 1, spin: 0 };
+        return { node, opacity, vx: 0, vy: 0, age: 0, life: 1, spin: 0, target: null, flyAge: 0, from: new Vec3(), onArrive: null };
     }
 
     /** Số đơn vị Cocos ứng với 1 unit Unity. */

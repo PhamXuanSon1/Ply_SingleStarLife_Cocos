@@ -9,8 +9,6 @@ const _tmp = v3();
  * Anchor Offset, buông xuống từ đầu mic theo trọng lực, chùng thêm khi dây dài hơn khoảng cách
  * hai đầu, control point bám theo có độ trễ (damping).
  *
- * Có Jack Points: điểm đầu tiên đang hiện (vd. chân mic đứng) thay cho bone mic trên tay, dây nối từ đó tới loa.
- *
  * Node này đặt sau nhân vật trong Hierarchy để dây vẽ đè lên người.
  */
 @ccclass('Cable')
@@ -25,9 +23,6 @@ export class Cable extends Component {
 
     @property({ tooltip: 'Lệch thêm so với bone, theo toạ độ skeleton' })
     micLocalOffset: Vec2 = v2(0, 0);
-
-    @property({ type: [Node], tooltip: 'Điểm cắm dây thay cho bone mic (vd. chân mic đứng). Node đầu tiên đang hiện được dùng; không có node nào hiện thì dùng bone mic' })
-    jackPoints: Node[] = [];
 
     @property({ type: Node, tooltip: 'Điểm neo cố định ở loa (node rỗng)' })
     anchor: Node | null = null;
@@ -83,18 +78,13 @@ export class Cable extends Component {
     private _readEnds(): boolean {
         if (!this.anchor) return false;
         const self = this.node.getComponent(UITransform);
-        const jack = this.jackPoints.find(n => n && n.activeInHierarchy);
-        if (jack) {
-            self.convertToNodeSpaceAR(jack.worldPosition, this._p3);
-        } else {
-            if (!this.skeleton) return false;
-            // Tra mỗi frame: skeleton runtime bị tạo lại khi đổi skin/data, bone cũ sẽ mất hiệu lực.
-            const bone = this.skeleton.findBone(this.micBoneName);
-            if (!bone) return false;
-            _tmp.set(bone.worldX + this.micLocalOffset.x, bone.worldY + this.micLocalOffset.y, 0);
-            this.skeleton.node.getComponent(UITransform).convertToWorldSpaceAR(_tmp, _tmp);
-            self.convertToNodeSpaceAR(_tmp, this._p3);
-        }
+        if (!this.skeleton) return false;
+        // Tra mỗi frame: skeleton runtime bị tạo lại khi đổi skin/data, bone cũ sẽ mất hiệu lực.
+        const bone = this.skeleton.findBone(this.micBoneName);
+        if (!bone) return false;
+        _tmp.set(bone.worldX + this.micLocalOffset.x, bone.worldY + this.micLocalOffset.y, 0);
+        this.skeleton.node.getComponent(UITransform).convertToWorldSpaceAR(_tmp, _tmp);
+        self.convertToNodeSpaceAR(_tmp, this._p3);
         self.convertToNodeSpaceAR(this.anchor.worldPosition, this._p0);
         return true;
     }
