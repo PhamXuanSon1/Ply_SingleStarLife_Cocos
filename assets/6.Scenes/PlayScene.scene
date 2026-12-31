@@ -16179,7 +16179,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 494.391,
+      "y": 589.182,
       "z": 0
     },
     "_lrot": {
@@ -16340,7 +16340,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": -267,
-      "y": -83.627,
+      "y": -110.527,
       "z": 0
     },
     "_lrot": {
@@ -16395,7 +16395,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 0,
+      "y": -49.193,
       "z": 0
     },
     "_lrot": {
@@ -16443,7 +16443,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -298,
+      "y": -392.931,
       "z": 0
     },
     "_lrot": {
@@ -16455,8 +16455,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.3,
-      "y": 0.3,
+      "x": 0.4,
+      "y": 0.4,
       "z": 1
     },
     "_mobility": 0,
@@ -16552,7 +16552,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 295,
+      "y": 418.232,
       "z": 0
     },
     "_lrot": {
@@ -16623,8 +16623,8 @@
     "_string": "VICTORIA",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_actualFontSize": 71,
-    "_fontSize": 70,
+    "_actualFontSize": 77,
+    "_fontSize": 76.3,
     "_fontFamily": "Arial",
     "_lineHeight": 71,
     "_overflow": 2,
@@ -16677,8 +16677,8 @@
     "__prefab": null,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 524.6,
-      "height": 696
+      "width": 521.1,
+      "height": 973
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -16875,7 +16875,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 267,
-      "y": -83.627,
+      "y": -110.527,
       "z": 0
     },
     "_lrot": {
@@ -16930,7 +16930,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 0,
+      "y": -49.193,
       "z": 0
     },
     "_lrot": {
@@ -16981,7 +16981,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -298,
+      "y": -390.003,
       "z": 0
     },
     "_lrot": {
@@ -16993,8 +16993,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.3,
-      "y": 0.3,
+      "x": 0.4,
+      "y": 0.4,
       "z": 1
     },
     "_mobility": 0,
@@ -17103,7 +17103,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 295,
+      "y": 421.438,
       "z": 0
     },
     "_lrot": {
@@ -17174,8 +17174,8 @@
     "_string": "LISA",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_actualFontSize": 71,
-    "_fontSize": 70,
+    "_actualFontSize": 77,
+    "_fontSize": 76.3,
     "_fontFamily": "Arial",
     "_lineHeight": 71,
     "_overflow": 2,
@@ -17228,8 +17228,8 @@
     "__prefab": null,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 524.6,
-      "height": 696
+      "width": 521.1,
+      "height": 973
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
