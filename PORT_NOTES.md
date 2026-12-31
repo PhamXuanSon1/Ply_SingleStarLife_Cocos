@@ -77,15 +77,22 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
   Runtime wasm không cho chỉnh physics constraint, nên tắt bằng file `.skel` riêng có mix của constraint `chest` = 0 (tóc vẫn bay).
 - `GirlfriendStyle` (trên `Girlfriend1`): `covered` chọn bản có áo che ngực, `chestBounce` bật/tắt nảy; đổi skeletonData giữ nguyên animation.
   4 file: `Girlfriend/1/girlfriend.skel` (gốc), `girlfriend_still.skel` (gốc, không nảy), `Girlfriend/1_Covered/girlfriend_covered.skel`
-  và `girlfriend_covered_still.skel`. Bản covered dùng texture `girlfriend_covered.png` (vẽ áo xanh lên region `body` của atlas gốc, hoa văn paisley lấy từ chính áo của cô,
+  và `girlfriend_covered_still.skel`. Bản covered dùng texture `girlfriend_covered.webp` (vẽ áo xanh lên region `body` của atlas gốc, hoa văn paisley lấy từ chính áo của cô,
   giữ chuỗi hạt, dây chuyền vàng nằm dưới áo). Mặc định: covered, không nảy. Hai file `_still` dùng chung atlas với bản cùng thư mục
-  (`userData.atlasUuid` trong `.meta`). Vì `GirlfriendStyle` giữ tham chiếu cả 4 file nên cả 2 texture (~1 MB mỗi cái) đều vào build;
+  (`userData.atlasUuid` trong `.meta`). Vì `GirlfriendStyle` giữ tham chiếu cả 4 file nên cả 2 texture (~120 KB mỗi cái) đều vào build;
   chốt bản nào thì xoá tham chiếu `original*` hoặc `covered*` còn lại trước khi build để bớt dung lượng.
+- **Bản refine cho UA** (`resources/refine_for_UA`, 29/12): thay animation + texture của cô 1, 2, 3 và DJ. Atlas giống hệt bản cũ, mesh chỉ đổi thứ tự tam giác;
+  animation giữ nguyên, trừ cô 1 (`kiss`, `emote/angry` thêm key physics); `dance`/`idle` không đổi. Thay đổi chính: art phần thân kín hơn (cô 2 áo buộc dây kín cổ,
+  cô 1 áo cao hơn, DJ / cô 3 ngực nhỏ hơn) và constraint `chest` có mix 0.2 (nảy nhẹ). Các file `_still` = bản mới với mix 0.
+  Cô 1 bản covered: art mới, riêng region `body` dán lại thân áo che kín của mình (UV / mesh của `body` không đổi nên khớp).
+  Texture thu nhỏ 0.6 (giữ `size:` trong atlas, resize premultiplied, loang màu viền vào vùng trong suốt) và lưu **WebP q80**: dòng đầu atlas đổi sang `.webp`,
+  uuid giữ nguyên (đổi tên `.meta`). Builder chỉ nén `.png/.jpg`, file `.webp` vào build nguyên trạng: ~95–145 KB mỗi texture (trước 0.3–1.5 MB PNG).
+  Ply6: `2_Covered` = art refine của cô 2 (thay bản tự vẽ che cổ áo), `2_Ex` = art refine tô lại như trước (tóc vàng, đồ đen, trang sức vàng); cả hai mix 0.
 - Mua biệt thự (nút Map, `UpgradeShop.finalIndex` = 2) là hết phần nâng cấp, dù trước đó mua gì: `finalMaxTargets` lên level tối đa (áo da đen, mic đứng vàng, loa vàng, siêu xe).
   Vì vậy các món tier 2 và teaser ở bảng trên hiện trên nút nhưng gần như không mua tới. Bấm teaser vẫn → store.
 - Cảnh cuối (`GirlfriendFinale`): vào frenzy lần nữa, rap ít nhất 5 s và chờ hết frenzy (6 s) → popup `HUD/GirlPopup` → cô được chọn hiện ra (`Gameplay/NewGirls`), tim bay, nút PLAY NOW, `gc.gameEnd()`;
   0.8 s sau `StoreRedirect.arm()`: chạm đâu cũng ra store. `timeLimit` = 0 (tắt).
-- Hai cô trên thẻ: cô khăn xanh (`1_Covered`) và cô tóc nâu đồ đỏ đô (`2_Covered`: texture của cô 2 vẽ lại, che kín cổ áo, tắt nảy ngực). Bạn gái cũ `2_Ex` cũng vẽ lại từ cô 2 (tóc vàng, đồ đen, trang sức vàng).
+- Hai cô trên thẻ: cô khăn xanh (`1_Covered`) và cô tóc nâu đồ đỏ đô (`2_Covered`: art refine của cô 2, áo buộc dây kín cổ, tắt nảy ngực). Bạn gái cũ `2_Ex` cũng vẽ lại từ cô 2 (tóc vàng, đồ đen, trang sức vàng).
   Không dùng cô 3 vì trông quá trẻ so với kiểu thẻ này.
   `SpineEmote` giữ biểu cảm ở track 1 đè lên idle. Cô 2 **không dùng được `emote/smile`**: animation này tắt mắt, miệng mà không thay ảnh mặt nên mặt trống; dùng `emote/happy`.
   Đặt animation cho `sp.Skeleton` bằng script editor phải gán `defaultAnimation`; gán `animation` không lưu vào scene.

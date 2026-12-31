@@ -2,22 +2,22 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "f4f7ae3c-5e33-4de8-a2ae-bee08455a9e3",
+  "uuid": "505f90bf-84d0-4fd0-9ca8-a36d71980f58",
   "files": [
     ".json",
-    ".png"
+    ".webp"
   ],
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "f4f7ae3c-5e33-4de8-a2ae-bee08455a9e3@6c48a",
-      "displayName": "girlfriend",
+      "uuid": "505f90bf-84d0-4fd0-9ca8-a36d71980f58@6c48a",
+      "displayName": "girlfriend_ex",
       "id": "6c48a",
       "name": "texture",
       "userData": {
         "wrapModeS": "clamp-to-edge",
         "wrapModeT": "clamp-to-edge",
-        "imageUuidOrDatabaseUri": "f4f7ae3c-5e33-4de8-a2ae-bee08455a9e3",
+        "imageUuidOrDatabaseUri": "505f90bf-84d0-4fd0-9ca8-a36d71980f58",
         "isUuid": true,
         "visible": false,
         "minfilter": "linear",
@@ -34,21 +34,21 @@
     },
     "f9941": {
       "importer": "sprite-frame",
-      "uuid": "f4f7ae3c-5e33-4de8-a2ae-bee08455a9e3@f9941",
-      "displayName": "girlfriend",
+      "uuid": "505f90bf-84d0-4fd0-9ca8-a36d71980f58@f9941",
+      "displayName": "girlfriend_ex",
       "id": "f9941",
       "name": "spriteFrame",
       "userData": {
         "trimThreshold": 1,
         "rotated": false,
-        "offsetX": -2,
-        "offsetY": -3,
-        "trimX": 12,
-        "trimY": 6,
-        "width": 1596,
-        "height": 774,
-        "rawWidth": 1624,
-        "rawHeight": 780,
+        "offsetX": -0.5,
+        "offsetY": 0,
+        "trimX": 10,
+        "trimY": 9,
+        "width": 1105,
+        "height": 337,
+        "rawWidth": 1126,
+        "rawHeight": 355,
         "borderTop": 0,
         "borderBottom": 0,
         "borderLeft": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -798,
-            -387,
+            -552.5,
+            -168.5,
             0,
-            798,
-            -387,
+            552.5,
+            -168.5,
             0,
-            -798,
-            387,
+            -552.5,
+            168.5,
             0,
-            798,
-            387,
+            552.5,
+            168.5,
             0
           ],
           "indexes": [
@@ -82,38 +82,38 @@
             3
           ],
           "uv": [
-            12,
-            774,
-            1608,
-            774,
-            12,
-            0,
-            1608,
-            0
+            10,
+            346,
+            1115,
+            346,
+            10,
+            9,
+            1115,
+            9
           ],
           "nuv": [
-            0.007389162561576354,
-            0,
-            0.9901477832512315,
-            0,
-            0.007389162561576354,
-            0.9923076923076923,
-            0.9901477832512315,
-            0.9923076923076923
+            0.008880994671403197,
+            0.02535211267605634,
+            0.9902309058614565,
+            0.02535211267605634,
+            0.008880994671403197,
+            0.9746478873239437,
+            0.9902309058614565,
+            0.9746478873239437
           ],
           "minPos": [
-            -798,
-            -387,
+            -552.5,
+            -168.5,
             0
           ],
           "maxPos": [
-            798,
-            387,
+            552.5,
+            168.5,
             0
           ]
         },
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "f4f7ae3c-5e33-4de8-a2ae-bee08455a9e3@6c48a",
+        "imageUuidOrDatabaseUri": "505f90bf-84d0-4fd0-9ca8-a36d71980f58@6c48a",
         "atlasUuid": "",
         "trimType": "auto"
       },
@@ -129,6 +129,6 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "f4f7ae3c-5e33-4de8-a2ae-bee08455a9e3@6c48a"
+    "redirect": "505f90bf-84d0-4fd0-9ca8-a36d71980f58@6c48a"
   }
 }
