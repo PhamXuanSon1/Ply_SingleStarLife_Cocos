@@ -30,13 +30,23 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
 
 ## Gameplay của playable (theo kịch bản, khác game gốc)
 
-- Bắt đầu: garage cũ, Rabbit áo rách (`Chap1` skin `clothes/1 hat/1 jewelry/0 mic/1`), máy hát rỉ (`speaker_1`), xe máy rỉ (`bike1_0`), lò nướng (`backyard_1`).
+- Luồng: cảnh mở đầu → popup CRY / GET RICH → HOLD TO RAP + nâng cấp + frenzy → mua biệt thự → popup PICK YOUR NEW GIRLFRIEND! → cô được chọn đứng cạnh Rabbit → chạm đâu cũng ra store.
+- Cảnh mở đầu (`IntroStory`): garage cũ, bạn gái cũ (`Story/Ex`, Spine `Girlfriend/2_Ex`) đẩy Rabbit ngã, bong bóng "YOU'RE TOO BROKE!", rồi bỏ đi. Hai dáng đẩy / ngã không có animation sẵn:
+  `SpineActor` cộng độ lệch bone / IK target (chỉnh trên Inspector) lên animation đang chạy. Lúc này tiền và chạm bị khoá.
+  Sau đó popup `HUD/IntroPopup` (`ChoicePopup`, tay chỉ GET RICH). Chọn CRY thì Rabbit khóc một chút rồi vào cùng gameplay.
+  Bấm thẻ bị `cc.Button` nuốt chạm nên `IntroStory` tự gọi `pc.firstMove()` (bật nhạc, `CHALLENGE_STARTED`).
+- Gameplay bắt đầu với: garage cũ, Rabbit áo rách (`Chap1` skin `clothes/1 hat/1 jewelry/0 mic/1`), máy hát rỉ (`speaker_1`), xe máy rỉ (`bike1_0`), lò nướng (`backyard_1`).
   Ẩn logo (UI tên), thanh menu dưới (`BotBG` đã xoá), nút Install dọc (bị 4 nút che), chữ "Tap to play".
 - Nhãn `Lv.N <danh hiệu>` (`LevelTag`, RichText): số level giả theo `levels` (scene: `1 / 5 / 15 / 60`), danh hiệu Poor Rabbit → Street Rapper → Rising Star → Superstar.
   `Lv.N` vàng, danh hiệu trắng, viền đen. `followHead` bật: bám vị trí bone `head` (không xoay theo), thêm `horizontalOnly` thì chỉ bám ngang, giữ độ cao trong scene;
   tắt: đứng yên ở vị trí trong scene (scene hiện tắt).
-- Tut "HOLD TO RAP" + tay giữ trên nhân vật. Giữ: 1500$/s, mỗi lần chạm +300$, không chạm 120$/s (đã +20%); tiền bay 38.4 tờ/s khi giữ, 5 tờ mỗi lần chạm; nhân hệ số `[1, 2.5, 6, 10]` theo số lần đã nâng (`Economy`, `UpgradeShop`).
-  Đo trong preview: $5K sau ~4 s giữ, $20K sau ~6.5 s nữa, $50K sau ~7 s nữa.
+- Tut "HOLD TO RAP" + tay giữ trên nhân vật (`HoldTutorial`). Giữ: 2500$/s, mỗi lần chạm +450$, không chạm 120$/s; tiền bay 38.4 tờ/s khi giữ; nhân hệ số `[1, 2, 4, 6]` theo số lần đã nâng (`Economy`, `UpgradeShop`).
+  Đo trong preview: $5K sau ~1.9 s giữ, $20K sau ~3.8 s nữa, $50K dưới 3 s nữa (đang frenzy).
+- Frenzy (`FrenzyMode`): cộng dồn đủ 6 s giữ (mỗi lần chạm tính ít nhất 0.25 s, nên chạm ~25 lần cũng vào) → quả cầu disco thả xuống, đèn club quét
+  (`DiscoBack`: tia sáng `WaveMotion` + `SpriteAdd.mtl` lấy từ Ply4B), tiền ×2, tiền giấy nhiều và bay cao hơn trong 6 s. Hết thì cộng dồn lại từ đầu.
+  Thanh FRENZY và chữ X2 INCOME (`UI/x2_income.png`, cạnh số tiền) nằm trong `HUD/TopHud` để không bị tiền che và không đè nhau khi đổi tỉ lệ màn hình.
+  Từ lần frenzy thứ 2 (`rainFrom`) có mưa tiền khắp màn hình (`DiscoBack/MoneyRain`): vẽ sau đèn và quả cầu, trước nền tối. Mua biệt thự gọi `FrenzyMode.trigger()`
+  để luôn có lần 2: chỉ dựa vào giữ đủ 6 s thì popup bạn gái hiện trước khi người chơi kịp vào frenzy lần nữa.
 - 4 nút = 4 instance của prefab `5.Prefabs/Gameplay/UpgradeButton` (`ShopButton`), mỗi lần mua nút đổi sang món kế, giá cao hơn.
   Mỗi nút một nền màu (Outfit `btn_purple`, Mic `btn_green`, Map `btn_yellow`, Car `btn_blue`); chưa đủ tiền thì nền + hình xám bằng
   `Sprite.grayscale` (không cần ảnh xám). Hình món tự co vừa `IconBox` (giữ tỉ lệ), chỉnh từng tier bằng `iconScale`/`iconOffset`;
@@ -71,10 +81,18 @@ AnimatorController không chuyển (không có YAML nguồn); clip phát bằng 
   giữ chuỗi hạt, dây chuyền vàng nằm dưới áo). Mặc định: covered, không nảy. Hai file `_still` dùng chung atlas với bản cùng thư mục
   (`userData.atlasUuid` trong `.meta`). Vì `GirlfriendStyle` giữ tham chiếu cả 4 file nên cả 2 texture (~1 MB mỗi cái) đều vào build;
   chốt bản nào thì xoá tham chiếu `original*` hoặc `covered*` còn lại trước khi build để bớt dung lượng.
-- Được nâng 3 lần; lần bấm nút thứ 4 (nút nào cũng được) → store. Bấm món teaser → store.
-  Dự phòng: nâng đủ 3 lần mà 8 s không bấm thì chạm đâu cũng ra store (`StoreRedirect.afterDoneDelay`). `timeLimit` = 0 (tắt).
+- Mua biệt thự (nút Map, `UpgradeShop.finalIndex` = 2) là hết phần nâng cấp, dù trước đó mua gì: `finalMaxTargets` lên level tối đa (áo da đen, mic đứng vàng, loa vàng, siêu xe).
+  Vì vậy các món tier 2 và teaser ở bảng trên hiện trên nút nhưng gần như không mua tới. Bấm teaser vẫn → store.
+- Cảnh cuối (`GirlfriendFinale`): vào frenzy lần nữa, rap ít nhất 5 s và chờ hết frenzy (6 s) → popup `HUD/GirlPopup` → cô được chọn hiện ra (`Gameplay/NewGirls`), tim bay, nút PLAY NOW, `gc.gameEnd()`;
+  0.8 s sau `StoreRedirect.arm()`: chạm đâu cũng ra store. `timeLimit` = 0 (tắt).
+- Hai cô trên thẻ: cô khăn xanh (`1_Covered`) và cô tóc nâu đồ đỏ đô (`2_Covered`: texture của cô 2 vẽ lại, che kín cổ áo, tắt nảy ngực). Bạn gái cũ `2_Ex` cũng vẽ lại từ cô 2 (tóc vàng, đồ đen, trang sức vàng).
+  Không dùng cô 3 vì trông quá trẻ so với kiểu thẻ này.
+  `SpineEmote` giữ biểu cảm ở track 1 đè lên idle. Cô 2 **không dùng được `emote/smile`**: animation này tắt mắt, miệng mà không thay ảnh mặt nên mặt trống; dùng `emote/happy`.
+  Đặt animation cho `sp.Skeleton` bằng script editor phải gán `defaultAnimation`; gán `animation` không lưu vào scene.
 
 ## Việc còn mở
 
-- Dung lượng: riêng ảnh/âm thanh scene tham chiếu trực tiếp ~11 MB + 3 atlas Spine ~4.9 MB (trước khi builder nén).
-  Nền chapter 3 (`10308/10309`, 1254×2048) là file nặng nhất. Kiểm tra bằng Playable Size Inspector trước khi build cho mạng giới hạn 5 MB.
+- Dung lượng: ảnh scene dùng còn ~3.3 MB PNG (~1.7 MB sau khi builder đổi sang WebP). Đã thu nhỏ theo mật độ hiển thị (nền 720×1176, nhân vật ×0.65, bạn gái / đồ vật ×0.5–0.7)
+  và lưu PNG palette **không dither** (dither làm WebP nặng hơn). Sprite dùng ảnh đã thu nhỏ để `sizeMode = CUSTOM` nên kích thước trên màn hình không đổi;
+  đặt lại TRIMMED / RAW thì hình sẽ nhỏ đi. Atlas Spine: chỉ thu nhỏ `.png`, giữ nguyên `.atlas` (UV tính theo `size:` trong atlas). Ảnh gốc lấy lại từ git (trừ ảnh mới của Ply6: `UI/Choice`, `2_Covered`, `2_Ex`).
+  Biệt thự lần 2 (`10109/10309/10409`) không còn mua tới nhưng scene vẫn tham chiếu nên vẫn vào build. Kiểm tra bằng Playable Size Inspector trước khi build cho mạng giới hạn 5 MB.

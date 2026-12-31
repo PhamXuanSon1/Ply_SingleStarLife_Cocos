@@ -81,6 +81,12 @@ export class Economy extends Component {
     /** Hệ số thu nhập, UpgradeShop đặt theo số lần nâng cấp. */
     incomeMultiplier = 1;
 
+    /** Hệ số thêm khi đang frenzy (FrenzyMode đặt). */
+    boost = 1;
+
+    /** Dừng thu nhập (lúc cảnh mở đầu, lúc popup hiện). */
+    paused = false;
+
     private _cash = 0;
     private _shown = 0;
     private _text = '';
@@ -106,13 +112,13 @@ export class Economy extends Component {
     }
 
     private _onPress = (): void => {
-        this._cash += this.tapCash * this.incomeMultiplier;
+        this._earn(this.tapCash);
     };
 
     protected update(dt: number): void {
         if (this.waitFirstTouch && (!pc || pc.first)) return;
         const holding = !!this.moneyFx && this.moneyFx.isHolding;
-        this._cash += (holding ? this.holdPerSec : this.idlePerSec) * this.incomeMultiplier * dt;
+        this._earn((holding ? this.holdPerSec : this.idlePerSec) * dt);
 
         const k = this.countSmoothTime > 0 ? 1 - Math.exp(-dt / this.countSmoothTime) : 1;
         this._shown += (this._cash - this._shown) * k;
@@ -136,6 +142,10 @@ export class Economy extends Component {
         this._cash -= amount;
         if (this.cashLabel) this._burst(this.cashLabel, '-' + this.cashPrefix + formatShort(amount));
         return true;
+    }
+
+    private _earn(amount: number): void {
+        if (!this.paused) this._cash += amount * this.incomeMultiplier * this.boost;
     }
 
     private _render(force: boolean): void {

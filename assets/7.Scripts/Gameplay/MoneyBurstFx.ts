@@ -89,6 +89,12 @@ export class MoneyBurstFx extends Component {
         return this._holding;
     }
 
+    /** Nhân số tờ mỗi giây (FrenzyMode đặt). */
+    rateScale = 1;
+
+    /** Nhân tốc độ phụt (FrenzyMode đặt): tiền bay cao và toả rộng hơn, không dồn trước mặt nhân vật. */
+    speedScale = 1;
+
     private _locked = false;
     /** Khoá chạm màn hình (ví dụ lúc hướng dẫn bấm nút): không phụt tiền, đang giữ thì dừng ngay. Tờ đang bay vẫn bay tiếp. */
     get inputLocked(): boolean { return this._locked; }
@@ -128,7 +134,7 @@ export class MoneyBurstFx extends Component {
 
     protected update(dt: number): void {
         if (this._holding && this.rate > 0) {
-            this._acc += dt * this.rate;
+            this._acc += dt * this.rate * this.rateScale;
             while (this._acc >= 1) {
                 this._acc -= 1;
                 this._emit();
@@ -170,7 +176,7 @@ export class MoneyBurstFx extends Component {
         // Nón 3D hướng lên, chiếu xuống mặt phẳng màn hình (camera ortho nhìn theo trục z).
         const theta = Math.random() * this.coneAngle * Math.PI / 180;
         const phi = Math.random() * Math.PI * 2;
-        const speed = this.speedMin + Math.random() * (this.speedMax - this.speedMin);
+        const speed = (this.speedMin + Math.random() * (this.speedMax - this.speedMin)) * this.speedScale;
         b.vx = speed * Math.sin(theta) * Math.cos(phi);
         b.vy = speed * Math.cos(theta);
         b.age = 0;

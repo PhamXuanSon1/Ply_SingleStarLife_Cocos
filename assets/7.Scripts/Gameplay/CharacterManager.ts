@@ -30,6 +30,9 @@ export class CharacterManager extends Component {
     @property({ tooltip: 'Thời gian chuyển mượt giữa hai animation bất kỳ (giây)' })
     mixDuration = 0.2;
 
+    /** Hát liên tục không cần giữ chạm (cảnh cuối). */
+    autoSing = false;
+
     private _singing = false;
     /** Đã thả tay, chờ animation hát chạy hết vòng. */
     private _pendingIdle = false;
@@ -53,7 +56,7 @@ export class CharacterManager extends Component {
     }
 
     update(): void {
-        if (this.moneyFx?.isHolding) {
+        if (this.autoSing || this.moneyFx?.isHolding) {
             this._pendingIdle = false;
             if (!this._singing) this._play(true);
         } else if (this._singing) {
